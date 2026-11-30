@@ -1,0 +1,15 @@
+#!/bin/bash
+# Programa de cuenta regresiva
+echo -e "\n~~ Countdown Timer ~~\n"
+if [[ $1 -gt 0 ]]
+then
+  I=$1
+  while [[ $I -ge 0 ]]
+  do
+    echo $I
+    (( I-- ))
+    sleep 1
+  done
+else
+  echo Include a positive integer as an argument.
+fi
