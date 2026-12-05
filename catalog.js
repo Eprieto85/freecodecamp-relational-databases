@@ -1,0 +1,125 @@
+/* Catalog of demos.
+   k (kind): "term" = Bash script + terminal (JavaScript port), "sql" = SQL file on in-browser PostgreSQL,
+             "shq" = queries.sh run on PostgreSQL, "src" = source only (no live demo yet).
+   t: "w" workshop, "p" project.   draft: true while the file is not yet validated on freeCodeCamp.
+   q: example queries offered in the "Try your own query" box.
+   When you replace a draft with your final file, keep the same path and the demo updates by itself. */
+window.EP_CATALOG = [
+  {
+    dir: "01-bash-scripting",
+    title: { en: "Bash scripting", es: "Scripts de Bash", fr: "Scripts Bash" },
+    items: [
+      { id: "questionnaire", f: "questionnaire.sh", n: "Questionnaire", k: "term", t: "w",
+        d: { en: "Asks three questions with read and prints a greeting with the answers.",
+             es: "Hace tres preguntas con read y muestra un saludo con las respuestas.",
+             fr: "Pose trois questions avec read et affiche un message avec les réponses." } },
+      { id: "countdown", f: "countdown.sh", n: "Countdown Timer", k: "term", t: "w", args: "5",
+        d: { en: "Counts down from the number you pass as an argument. Try an empty argument too.",
+             es: "Cuenta hacia atrás desde el número que pasas como argumento. Prueba también sin argumento.",
+             fr: "Compte à rebours depuis le nombre passé en argument. Essayez aussi sans argument." } },
+      { id: "bingo", f: "bingo.sh", n: "Bingo Number Generator", k: "term", t: "w",
+        d: { en: "Draws a random number from 1 to 75 and adds the bingo letter with if / elif.",
+             es: "Saca un número al azar del 1 al 75 y le añade la letra del bingo con if / elif.",
+             fr: "Tire un nombre au hasard de 1 à 75 et ajoute la lettre du bingo avec if / elif." } },
+      { id: "fortune", f: "fortune.sh", n: "Fortune Teller", k: "term", t: "w",
+        d: { en: "Answers yes/no questions. It keeps asking until your question ends with a question mark.",
+             es: "Responde preguntas de sí o no. Insiste hasta que tu pregunta termine con signo de interrogación.",
+             fr: "Répond aux questions oui/non. Il redemande jusqu'à ce que la question se termine par un point d'interrogation." } },
+      { id: "five", f: "five.sh", n: "Master script", k: "term", t: "w",
+        d: { en: "Runs the four programs above one after another from a single script.",
+             es: "Ejecuta los cuatro programas anteriores uno tras otro desde un solo script.",
+             fr: "Exécute les quatre programmes ci-dessus l'un après l'autre depuis un seul script." } }
+    ]
+  },
+  {
+    dir: "projects/celestial-bodies",
+    title: { en: "Project 1 · Celestial Bodies", es: "Proyecto 1 · Cuerpos celestes", fr: "Projet 1 · Corps célestes" },
+    items: [
+      { id: "celestial-bodies", f: "universe.sql", n: "Celestial Bodies Database", k: "sql", t: "p", draft: true,
+        d: { en: "Five tables (galaxy, star, planet, moon, comet) with primary keys, foreign keys and data.",
+             es: "Cinco tablas (galaxy, star, planet, moon, comet) con claves primarias, claves foráneas y datos.",
+             fr: "Cinq tables (galaxy, star, planet, moon, comet) avec clés primaires, clés étrangères et données." },
+        q: [
+          "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1;",
+          "SELECT name, planet_types, number_of_moons FROM planet ORDER BY number_of_moons DESC;",
+          "SELECT p.name AS planet, COUNT(m.moon_id) AS moons FROM planet p LEFT JOIN moon m USING(planet_id) GROUP BY p.name ORDER BY moons DESC, p.name;",
+          "SELECT g.name AS galaxy, s.name AS star FROM galaxy g JOIN star s USING(galaxy_id) ORDER BY g.name, s.name;"
+        ] }
+    ]
+  },
+  {
+    dir: "projects/world-cup",
+    title: { en: "Project 2 · World Cup", es: "Proyecto 2 · Copa del Mundo", fr: "Projet 2 · Coupe du monde" },
+    items: [
+      { id: "world-cup", f: "worldcup_schema.sql", n: "World Cup schema + data", k: "sql", t: "p", draft: true, setup: "worldcup",
+        d: { en: "The teams and games tables, loaded with the data from games.csv.",
+             es: "Las tablas teams y games, cargadas con los datos de games.csv.",
+             fr: "Les tables teams et games, chargées avec les données de games.csv." },
+        q: [
+          "SELECT year, name FROM teams INNER JOIN games ON teams.team_id = games.winner_id WHERE round = 'Final' ORDER BY year;",
+          "SELECT round, COUNT(*) AS games, SUM(winner_goals + opponent_goals) AS goals FROM games WHERE year = 2018 GROUP BY round ORDER BY goals DESC;",
+          "SELECT name, COUNT(*) AS wins FROM teams INNER JOIN games ON teams.team_id = games.winner_id GROUP BY name ORDER BY wins DESC, name LIMIT 5;",
+          "SELECT * FROM games ORDER BY game_id LIMIT 5;"
+        ] },
+      { id: "world-cup-queries", f: "queries.sh", n: "queries.sh", k: "shq", t: "p", draft: true,
+        d: { en: "The 13 report queries, run on the database above. Edit one and run it again.",
+             es: "Las 13 consultas del reporte, ejecutadas sobre la base anterior. Edita una y vuelve a ejecutar.",
+             fr: "Les 13 requêtes du rapport, exécutées sur la base ci-dessus. Modifiez-en une et relancez." } },
+      { id: "world-cup-insert", f: "insert_data.sh", n: "insert_data.sh", k: "src", t: "p", draft: true,
+        d: { en: "Reads games.csv line by line with while read and inserts teams and games.",
+             es: "Lee games.csv línea por línea con while read e inserta equipos y partidos.",
+             fr: "Lit games.csv ligne par ligne avec while read et insère équipes et matchs." } }
+    ]
+  },
+  {
+    dir: "projects/salon",
+    title: { en: "Project 3 · Salon", es: "Proyecto 3 · Salón", fr: "Projet 3 · Salon" },
+    items: [
+      { id: "salon", f: "salon_schema.sql", n: "Salon schema", k: "sql", t: "p", draft: true,
+        d: { en: "customers, services and appointments, with the five services already inserted.",
+             es: "customers, services y appointments, con los cinco servicios ya insertados.",
+             fr: "customers, services et appointments, avec les cinq services déjà insérés." },
+        q: [
+          "SELECT * FROM services;",
+          "INSERT INTO customers(phone, name) VALUES ('555-1234', 'Ana') RETURNING *;",
+          "INSERT INTO customers(phone, name) VALUES ('555-1234', 'Ana'); INSERT INTO appointments(customer_id, service_id, time) VALUES (1, 2, '10:30'); SELECT c.name, s.name AS service, a.time FROM appointments a JOIN customers c USING(customer_id) JOIN services s USING(service_id);"
+        ] },
+      { id: "salon-sh", f: "salon.sh", n: "salon.sh", k: "src", t: "p", draft: true,
+        d: { en: "Interactive menu: lists services, asks for phone, name and time, books the appointment.",
+             es: "Menú interactivo: lista servicios, pide teléfono, nombre y hora, y agenda la cita.",
+             fr: "Menu interactif : liste les services, demande téléphone, nom et heure, réserve le rendez-vous." } }
+    ]
+  },
+  {
+    dir: "projects/periodic-table",
+    title: { en: "Project 4 · Periodic Table", es: "Proyecto 4 · Tabla periódica", fr: "Projet 4 · Tableau périodique" },
+    items: [
+      { id: "periodic-fix", f: "fix_database.sql", n: "fix_database.sql", k: "src", t: "p", draft: true,
+        d: { en: "Fixes the provided periodic_table database: renames columns, adds constraints and cleans data.",
+             es: "Corrige la base periodic_table entregada: renombra columnas, agrega restricciones y limpia datos.",
+             fr: "Corrige la base periodic_table fournie : renomme des colonnes, ajoute des contraintes et nettoie les données." } },
+      { id: "periodic-element", f: "element.sh", n: "element.sh", k: "src", t: "p", draft: true,
+        d: { en: "Prints the properties of an element given its atomic number, symbol or name.",
+             es: "Muestra las propiedades de un elemento según su número atómico, símbolo o nombre.",
+             fr: "Affiche les propriétés d'un élément à partir de son numéro atomique, symbole ou nom." } }
+    ]
+  },
+  {
+    dir: "projects/number-guessing-game",
+    title: { en: "Project 5 · Number Guessing Game", es: "Proyecto 5 · Adivina el número", fr: "Projet 5 · Devine le nombre" },
+    items: [
+      { id: "number-guess", f: "number_guess_schema.sql", n: "Number guessing schema", k: "sql", t: "p", draft: true,
+        d: { en: "The users table that stores games played and best score.",
+             es: "La tabla users que guarda partidas jugadas y mejor resultado.",
+             fr: "La table users qui stocke les parties jouées et le meilleur score." },
+        q: [
+          "INSERT INTO users(username) VALUES ('edisson') RETURNING *;",
+          "INSERT INTO users(username) VALUES ('edisson'); UPDATE users SET games_played = games_played + 1, best_game = 7 WHERE username = 'edisson'; SELECT * FROM users;"
+        ] },
+      { id: "number-guess-sh", f: "number_guess.sh", n: "number_guess.sh", k: "src", t: "p", draft: true,
+        d: { en: "Guess a secret number between 1 and 1000; scores are stored in PostgreSQL.",
+             es: "Adivina un número secreto entre 1 y 1000; los resultados se guardan en PostgreSQL.",
+             fr: "Devinez un nombre secret entre 1 et 1000 ; les scores sont stockés dans PostgreSQL." } }
+    ]
+  }
+];

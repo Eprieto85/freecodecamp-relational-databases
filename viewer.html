@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo viewer · Relational Databases</title>
+  <link rel="stylesheet" href="shared/ep.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-i18n-title="v_title">
+
+  <nav class="ep-nav">
+    <a class="ep-logo" href="index.html">EP · databases</a>
+    <span class="ep-badge" data-i18n="badge"></span>
+    <div class="ep-lang">
+      <button class="ep-lb" data-lang="en" type="button">EN</button>
+      <button class="ep-lb" data-lang="es" type="button">ES</button>
+      <button class="ep-lb" data-lang="fr" type="button">FR</button>
+    </div>
+  </nav>
+
+  <main class="viewer">
+    <div class="viewer-head">
+      <a href="index.html" data-i18n="v_back"></a>
+      <a id="gh" href="#" target="_blank" rel="noopener" data-i18n="v_github"></a>
+    </div>
+    <h1 id="ex-title">…</h1>
+    <p class="desc" id="ex-desc"></p>
+    <p class="hint" id="hint"></p>
+
+    <div class="panes">
+      <section class="pane">
+        <div class="pane-bar">
+          <span id="ex-file"></span>
+          <div class="btns">
+            <label id="args-box" class="hidden"><span data-i18n="v_args"></span><input id="args" type="text" spellcheck="false" autocomplete="off"></label>
+            <button class="btn ghost" id="reset" type="button" data-i18n="v_reset"></button>
+            <button class="btn run" id="run" type="button" disabled></button>
+          </div>
+        </div>
+        <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      </section>
+
+      <section class="pane">
+        <div class="pane-bar">
+          <span id="out-title"></span>
+          <div class="btns">
+            <button class="btn ghost" id="clear" type="button" data-i18n="v_clear"></button>
+          </div>
+        </div>
+        <pre id="output"></pre>
+      </section>
+    </div>
+
+    <div class="querybar hidden" id="querybar">
+      <div class="row">
+        <span data-i18n="v_query"></span>
+        <select id="presets"></select>
+      </div>
+      <textarea id="q" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="row">
+        <span></span>
+        <button class="btn run" id="runq" type="button" disabled data-i18n="v_runq"></button>
+      </div>
+    </div>
+
+    <p class="status" id="status"></p>
+  </main>
+
+  <footer class="ep-signature">
+    <div class="ep-card">
+      <div class="ep-avatar">EP</div>
+      <div class="ep-who">
+        <span data-i18n="sig_built"></span>
+        <strong>Edisson Prieto Garavito</strong>
+        <em data-i18n="sig_role"></em>
+      </div>
+      <div class="ep-links">
+        <a href="https://github.com/Eprieto85" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.freecodecamp.org/eprieto" target="_blank" rel="noopener">freeCodeCamp</a>
+        <a href="index.html" data-i18n="sig_all"></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="translations.js"></script>
+  <script src="catalog.js"></script>
+  <script src="demos.js"></script>
+  <script src="shared/ep.js"></script>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>

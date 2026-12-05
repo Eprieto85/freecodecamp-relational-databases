@@ -2,9 +2,39 @@
 
 Scripts and SQL from the freeCodeCamp **Relational Databases (v9)** certification: Bash, PostgreSQL, Git and five certification projects.
 
+🌐 **Live demos:** [eprieto85.github.io/freecodecamp-relational-databases](https://eprieto85.github.io/freecodecamp-relational-databases/) · run the SQL on PostgreSQL and try the Bash programs in your browser (EN / ES / FR).
+
 > **🟡 In progress — started December 2026**
 
 **Related repositories:** [freecodecamp-responsive-web-design](https://github.com/Eprieto85/freecodecamp-responsive-web-design) · [freecodecamp-javascript](https://github.com/Eprieto85/freecodecamp-javascript) · [freecodecamp-front-end-libraries](https://github.com/Eprieto85/freecodecamp-front-end-libraries) · [freecodecamp-python](https://github.com/Eprieto85/freecodecamp-python)
+
+---
+
+## Live demos
+
+SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev)). The Bash programs run in a terminal as JavaScript ports of the same logic; the `.sh` file is shown next to it. Nothing is sent to a server.
+
+### 01 · Bash scripting
+
+| Program | What it does | Demo |
+|---|---|---|
+| `questionnaire.sh` | Asks three questions with `read` and prints a greeting | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=questionnaire) |
+| `countdown.sh` | Counts down from an argument | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=countdown) |
+| `bingo.sh` | Draws a bingo number with its letter | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=bingo) |
+| `fortune.sh` | Answers yes/no questions | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=fortune) |
+| `five.sh` | Master script that runs the four above | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=five) |
+
+### Certification projects
+
+| Project | File | Demo |
+|---|---|---|
+| Celestial Bodies | `universe.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=celestial-bodies) |
+| World Cup | `worldcup_schema.sql` + `games.csv` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=world-cup) |
+| World Cup | `queries.sh` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=world-cup-queries) |
+| Salon | `salon_schema.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=salon) |
+| Number Guessing Game | `number_guess_schema.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=number-guess) |
+
+The interactive scripts (`salon.sh`, `element.sh`, `number_guess.sh`), `insert_data.sh` and `fix_database.sql` have no live demo yet; I add it when each project is validated.
 
 ---
 
@@ -14,12 +44,13 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 
 | Folder | Language | Content |
 |---|---|---|
-| `01-bash-scripting/` | Shell | The five programs from the *Bash Scripting* workshop |
+| `01-bash-scripting/` | Shell | The five programs from the *Bash Scripting* workshop and my notes on the *Bash Boilerplate* workshop |
 | `projects/celestial-bodies/` | SQL | `universe.sql`: schema and data for the `universe` database |
 | `projects/world-cup/` | Shell + SQL | `insert_data.sh`, `queries.sh`, schema and `games.csv` |
 | `projects/salon/` | Shell + SQL | `salon.sh` and its schema |
 | `projects/periodic-table/` | Shell + SQL | `fix_database.sql` and `element.sh` |
 | `projects/number-guessing-game/` | Shell + SQL | `number_guess.sh` and its schema |
+| root | JavaScript, HTML, CSS | The live-demo site (`index.html`, `viewer.html`, `lib.js`, ...) |
 
 ---
 
@@ -35,13 +66,14 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 
 | Item | Status |
 |------|--------|
+| Workshop: Learn Bash by Building a Boilerplate | ✅ Done (Dec 4, 2026) |
 | Certification exam | ⬜ Pending |
 
 ---
 
 ## How this repo was built
 
-I am working through the curriculum on freeCodeCamp. The scripts and SQL here were drafted with Claude (Anthropic's AI assistant) while I study, and I check each one against the platform's tests in its virtual machine before marking a project as done. Until a project shows ✅ it is a draft: the Bash logic was exercised with a stand-in for `psql`, but the SQL has not yet been validated on the platform's PostgreSQL.
+I am working through the curriculum on freeCodeCamp. The scripts and SQL here were drafted with Claude (Anthropic's AI assistant) while I study, and I check each one against the platform's tests in its virtual machine before marking a project as done. Until a project shows ✅ it is a draft. The SQL of the live demos runs on PostgreSQL (PGlite) and the `queries.sh` results match the expected output for the dataset, but the files have not yet passed the freeCodeCamp tests.
 
 ---
 
@@ -51,6 +83,12 @@ Requires PostgreSQL (`psql`) and Bash. Example:
 
 ```bash
 psql -U postgres < projects/celestial-bodies/universe.sql
+```
+
+To open the live-demo site locally, serve the folder with any static server (the viewer loads files with `fetch`):
+
+```bash
+python -m http.server 8000
 ```
 
 ---
