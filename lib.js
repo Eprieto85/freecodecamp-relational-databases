@@ -1,10 +1,19 @@
 /* Pure helpers for the SQL demos (no DOM). Used by viewer.js and by the tests. */
 
-/* Remove psql-only lines (CREATE DATABASE ..., \c ..., \d ...) so a script runs inside the in-browser database. */
+/* Remove lines that only make sense in psql / a full server (database and owner statements, \c, pg_dump session
+   settings) so a script or a pg_dump file runs inside the in-browser database. */
+var DUMP_SETTINGS = /^\s*SET\s+(statement_timeout|lock_timeout|idle_in_transaction_session_timeout|client_encoding|standard_conforming_strings|check_function_bodies|xmloption|client_min_messages|row_security|default_tablespace|default_table_access_method)\b/i;
+
 export function stripPsql(sql) {
   return sql
     .split(/\r?\n/)
-    .filter(function (l) { return !/^\s*CREATE\s+DATABASE\b/i.test(l) && !/^\s*\\/.test(l); })
+    .filter(function (l) {
+      return !/^\s*(CREATE|DROP|ALTER)\s+DATABASE\b/i.test(l) &&
+        !/^\s*ALTER\s+.*\sOWNER\s+TO\b/i.test(l) &&
+        !DUMP_SETTINGS.test(l) &&
+        !/^\s*SELECT\s+pg_catalog\.set_config\b/i.test(l) &&
+        !/^\s*\\/.test(l);
+    })
     .join("\n");
 }
 

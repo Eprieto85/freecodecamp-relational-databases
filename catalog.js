@@ -51,13 +51,13 @@ window.EP_CATALOG = [
     dir: "projects/celestial-bodies",
     title: { en: "Project 1 · Celestial Bodies", es: "Proyecto 1 · Cuerpos celestes", fr: "Projet 1 · Corps célestes" },
     items: [
-      { id: "celestial-bodies", f: "universe.sql", n: "Celestial Bodies Database", k: "sql", t: "p", draft: true,
+      { id: "celestial-bodies", f: "universe.sql", n: "Celestial Bodies Database", k: "sql", t: "p",
         d: { en: "Five tables (galaxy, star, planet, moon, comet) with primary keys, foreign keys and data.",
              es: "Cinco tablas (galaxy, star, planet, moon, comet) con claves primarias, claves foráneas y datos.",
              fr: "Cinq tables (galaxy, star, planet, moon, comet) avec clés primaires, clés étrangères et données." },
         q: [
           "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1;",
-          "SELECT name, planet_types, number_of_moons FROM planet ORDER BY number_of_moons DESC;",
+          "SELECT name, planet_type, radius_km FROM planet ORDER BY radius_km DESC;",
           "SELECT p.name AS planet, COUNT(m.moon_id) AS moons FROM planet p LEFT JOIN moon m USING(planet_id) GROUP BY p.name ORDER BY moons DESC, p.name;",
           "SELECT g.name AS galaxy, s.name AS star FROM galaxy g JOIN star s USING(galaxy_id) ORDER BY g.name, s.name;"
         ] }

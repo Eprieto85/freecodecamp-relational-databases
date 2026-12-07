@@ -52,7 +52,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 |---|---|---|
 | `01-bash-scripting/` | Shell | The five programs from the *Bash Scripting* workshop and my notes on the *Bash Boilerplate* workshop |
 | `02-sql-workshops/` | SQL | `mario_database.sql`: the video game characters workshop (5 tables, 1:1, 1:N and N:M), rebuilt from its final state |
-| `projects/celestial-bodies/` | SQL | `universe.sql`: schema and data for the `universe` database |
+| `projects/celestial-bodies/` | SQL | `universe.sql`: my `pg_dump` of the `universe` database (project passed all freeCodeCamp tests) |
 | `projects/world-cup/` | Shell + SQL | `insert_data.sh`, `queries.sh`, schema and `games.csv` |
 | `projects/salon/` | Shell + SQL | `salon.sh` and its schema |
 | `projects/periodic-table/` | Shell + SQL | `fix_database.sql` and `element.sh` |
@@ -65,7 +65,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 
 | # | Project | Concepts | Status |
 |---|---------|----------|--------|
-| 1 | [Celestial Bodies Database](projects/celestial-bodies/) | Tables, primary and foreign keys, data types | 🟡 In progress |
+| 1 | [Celestial Bodies Database](projects/celestial-bodies/) | Tables, primary and foreign keys, data types, `pg_dump` | ✅ Done (Dec 2026) |
 | 2 | [World Cup Database](projects/world-cup/) | CSV import with Bash, joins, aggregate queries | 🟡 In progress |
 | 3 | [Salon Appointment Scheduler](projects/salon/) | Interactive Bash menu with PostgreSQL | 🟡 In progress |
 | 4 | [Periodic Table Database](projects/periodic-table/) | Fixing a database, Git workflow, `element.sh` | 🟡 In progress |
