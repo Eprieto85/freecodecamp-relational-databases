@@ -24,6 +24,12 @@ SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev
 | `fortune.sh` | Answers yes/no questions | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=fortune) |
 | `five.sh` | Master script that runs the four above | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=five) |
 
+### 02 · SQL workshops
+
+| Workshop | File | Demo |
+|---|---|---|
+| Video Game Characters | `mario_database.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=mario-database) |
+
 ### Certification projects
 
 | Project | File | Demo |
@@ -45,6 +51,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 | Folder | Language | Content |
 |---|---|---|
 | `01-bash-scripting/` | Shell | The five programs from the *Bash Scripting* workshop and my notes on the *Bash Boilerplate* workshop |
+| `02-sql-workshops/` | SQL | `mario_database.sql`: the video game characters workshop (5 tables, 1:1, 1:N and N:M), rebuilt from its final state |
 | `projects/celestial-bodies/` | SQL | `universe.sql`: schema and data for the `universe` database |
 | `projects/world-cup/` | Shell + SQL | `insert_data.sh`, `queries.sh`, schema and `games.csv` |
 | `projects/salon/` | Shell + SQL | `salon.sh` and its schema |
@@ -67,6 +74,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 | Item | Status |
 |------|--------|
 | Workshop: Learn Bash by Building a Boilerplate | ✅ Done (Dec 4, 2026) |
+| Workshop: Build a Database of Video Game Characters | ✅ Done (Dec 6, 2026) |
 | Certification exam | ⬜ Pending |
 
 ---

@@ -32,6 +32,22 @@ window.EP_CATALOG = [
     ]
   },
   {
+    dir: "02-sql-workshops",
+    title: { en: "SQL workshops", es: "Talleres de SQL", fr: "Ateliers SQL" },
+    items: [
+      { id: "mario-database", f: "mario_database.sql", n: "Video Game Characters", k: "sql", t: "w",
+        d: { en: "Five related tables: one-to-one, one-to-many and many-to-many (junction table), with FULL JOINs.",
+             es: "Cinco tablas relacionadas: uno a uno, uno a muchos y muchos a muchos (tabla intermedia), con FULL JOIN.",
+             fr: "Cinq tables liées : un à un, un à plusieurs et plusieurs à plusieurs (table de jonction), avec FULL JOIN." },
+        q: [
+          "SELECT * FROM characters FULL JOIN more_info ON characters.character_id = more_info.character_id;",
+          "SELECT * FROM characters FULL JOIN sounds ON characters.character_id = sounds.character_id;",
+          "SELECT * FROM character_actions FULL JOIN characters ON character_actions.character_id = characters.character_id FULL JOIN actions ON character_actions.action_id = actions.action_id;",
+          "SELECT c.name, a.action FROM character_actions ca JOIN characters c USING(character_id) JOIN actions a USING(action_id) WHERE c.name = 'Yoshi' ORDER BY a.action_id;"
+        ] }
+    ]
+  },
+  {
     dir: "projects/celestial-bodies",
     title: { en: "Project 1 · Celestial Bodies", es: "Proyecto 1 · Cuerpos celestes", fr: "Projet 1 · Corps célestes" },
     items: [

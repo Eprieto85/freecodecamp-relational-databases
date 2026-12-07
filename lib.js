@@ -35,7 +35,10 @@ export function splitStatements(sql) {
 
 function cell(v) {
   if (v === null || v === undefined) return "";
-  if (v instanceof Date) return v.toISOString();
+  if (v instanceof Date) {
+    var iso = v.toISOString();
+    return iso.slice(11) === "00:00:00.000Z" ? iso.slice(0, 10) : iso.replace("T", " ").replace(/\.000Z$/, "");
+  }
   return String(v);
 }
 
