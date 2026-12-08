@@ -74,6 +74,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 | Item | Status |
 |------|--------|
 | Workshop: Learn Bash by Building a Boilerplate | ✅ Done (Dec 4, 2026) |
+| Workshop: Learn Bash Scripting by Building Five Programs | ✅ Done (Dec 8, 2026) |
 | Workshop: Build a Database of Video Game Characters | ✅ Done (Dec 6, 2026) |
 | Certification exam | ⬜ Pending |
 

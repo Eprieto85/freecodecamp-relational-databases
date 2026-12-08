@@ -13,9 +13,9 @@
     var name = (await io.read()).trim();
     io.out("Where are you from?");
     var place = (await io.read()).trim();
-    io.out("What's your favorite website?");
+    io.out("What's your favorite coding website?");
     var site = (await io.read()).trim();
-    io.out("\nHello " + name + " from " + place + ". Your favorite website is " + site + ".\n");
+    io.out("\nHello " + name + " from " + place + ". I learned that your favorite coding website is " + site + "!");
   }
 
   async function countdown(io, arg) {
@@ -28,7 +28,7 @@
         await io.sleep(1000);
       }
     } else {
-      io.out("Include a positive integer as an argument.");
+      io.out("Include a positive integer as the first argument.");
     }
   }
 
@@ -54,7 +54,7 @@
 
   async function five(io) {
     await questionnaire(io);
-    await countdown(io, "5");
+    await countdown(io, "3");
     await bingo(io);
     await fortune(io);
   }
