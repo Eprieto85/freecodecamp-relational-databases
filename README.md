@@ -30,6 +30,13 @@ SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev
 |---|---|---|
 | Video Game Characters | `mario_database.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=mario-database) |
 
+### 03 · SQL + Bash workshops
+
+| Workshop | File | Demo |
+|---|---|---|
+| Student Database (Part 1) | `students.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=student-database) |
+| Student Database (Part 1) | `insert_data.sh` | [▶ View](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=student-insert) |
+
 ### Certification projects
 
 | Project | File | Demo |
@@ -52,6 +59,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 |---|---|---|
 | `01-bash-scripting/` | Shell | The five programs from the *Bash Scripting* workshop and my notes on the *Bash Boilerplate* workshop |
 | `02-sql-workshops/` | SQL | `mario_database.sql`: the video game characters workshop (5 tables, 1:1, 1:N and N:M), rebuilt from its final state |
+| `03-sql-bash-workshops/` | Shell + SQL | `student-database-part1/`: `insert_data.sh` loads `courses.csv` and `students.csv` into 4 tables; `students.sql` is my `pg_dump` of the result |
 | `projects/celestial-bodies/` | SQL | `universe.sql`: my `pg_dump` of the `universe` database (project passed all freeCodeCamp tests) |
 | `projects/world-cup/` | Shell + SQL | `insert_data.sh`, `queries.sh`, schema and `games.csv` |
 | `projects/salon/` | Shell + SQL | `salon.sh` and its schema |
@@ -76,6 +84,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 | Workshop: Learn Bash by Building a Boilerplate | ✅ Done (Dec 4, 2026) |
 | Workshop: Learn Bash Scripting by Building Five Programs | ✅ Done (Dec 8, 2026) |
 | Workshop: Build a Database of Video Game Characters | ✅ Done (Dec 6, 2026) |
+| Workshop: Learn SQL by Building a Student Database: Part 1 | ✅ Done (Dec 8, 2026) |
 | Certification exam | ⬜ Pending |
 
 ---

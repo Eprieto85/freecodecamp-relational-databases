@@ -48,6 +48,26 @@ window.EP_CATALOG = [
     ]
   },
   {
+    dir: "03-sql-bash-workshops/student-database-part1",
+    title: { en: "SQL + Bash workshop · Student Database (Part 1)", es: "Taller SQL + Bash · Base de datos de estudiantes (Parte 1)", fr: "Atelier SQL + Bash · Base de données d'étudiants (Partie 1)" },
+    items: [
+      { id: "student-database", f: "students.sql", n: "Student Database", k: "sql", t: "w",
+        d: { en: "Four tables (students, majors, courses and the majors_courses junction table) filled by insert_data.sh from two CSV files.",
+             es: "Cuatro tablas (students, majors, courses y la tabla intermedia majors_courses) llenadas por insert_data.sh desde dos archivos CSV.",
+             fr: "Quatre tables (students, majors, courses et la table de jonction majors_courses) remplies par insert_data.sh depuis deux fichiers CSV." },
+        q: [
+          "SELECT m.major, COUNT(s.student_id) AS students, ROUND(AVG(s.gpa), 2) AS avg_gpa FROM majors m LEFT JOIN students s USING(major_id) GROUP BY m.major ORDER BY avg_gpa DESC NULLS LAST, m.major;",
+          "SELECT first_name, last_name, gpa FROM students WHERE major_id IS NULL ORDER BY last_name;",
+          "SELECT m.major, c.course FROM majors m JOIN majors_courses mc USING(major_id) JOIN courses c USING(course_id) WHERE m.major = 'Game Design' ORDER BY c.course;",
+          "SELECT s.first_name, s.last_name, s.gpa FROM students s JOIN majors m USING(major_id) WHERE m.major = 'Web Development' AND s.gpa >= 3.8 ORDER BY s.gpa DESC, s.last_name;"
+        ] },
+      { id: "student-insert", f: "insert_data.sh", n: "insert_data.sh", k: "src", t: "w",
+        d: { en: "Reads courses.csv and students.csv with while read, looks up or inserts each major and course, and stores NULL when a student has no major.",
+             es: "Lee courses.csv y students.csv con while read, busca o inserta cada carrera y curso, y guarda NULL cuando el estudiante no tiene carrera.",
+             fr: "Lit courses.csv et students.csv avec while read, cherche ou insère chaque filière et cours, et stocke NULL quand l'étudiant n'a pas de filière." } }
+    ]
+  },
+  {
     dir: "projects/celestial-bodies",
     title: { en: "Project 1 · Celestial Bodies", es: "Proyecto 1 · Cuerpos celestes", fr: "Projet 1 · Corps célestes" },
     items: [
