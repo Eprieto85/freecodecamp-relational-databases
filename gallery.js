@@ -71,7 +71,7 @@
         var actions = el("div", "actions");
         if (it.k !== "src") {
           var run = el("a", "btn run", esc(EP.t("run")));
-          run.href = "viewer.html?d=" + encodeURIComponent(it.id) + (it.view ? "&v=code" : "");
+          run.href = "viewer.html?d=" + encodeURIComponent(it.id);
           actions.appendChild(run);
         }
         if (it.view) {

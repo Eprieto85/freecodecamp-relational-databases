@@ -320,8 +320,8 @@ if (entry && entry.view) {
   document.getElementById("vtabs").classList.remove("hidden");
   document.getElementById("tab-code").addEventListener("click", function () { showTab("code"); });
   document.getElementById("tab-client").addEventListener("click", function () { showTab("client"); });
-  /* the app is the default: visitors who do not read code see something useful first; ?v=code opens the code */
-  showTab(params.get("v") === "code" ? "code" : "client");
+  /* the code opens first; the blinking Client view card invites the click. ?v=client opens the app directly (gallery button, README) */
+  showTab(params.get("v") === "client" ? "client" : "code");
 }
 
 document.getElementById("reset").addEventListener("click", function () { editor.value = original; });
