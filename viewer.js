@@ -186,9 +186,14 @@ async function runQueriesSh() {
   try {
     var d = await freshDb();
     setStatus("v_running");
-    var schema = await fetchText("projects/world-cup/worldcup_schema.sql");
-    await lib.runScript(d, lib.stripPsql(schema), quiet);
-    await loadWorldCupData(d);
+    if (entry.schema) {
+      /* the script reads a database that a .sql dump rebuilds (e.g. students.sql) */
+      await lib.runScript(d, lib.stripPsql(await fetchText(entry.schema)), quiet);
+    } else {
+      var schema = await fetchText("projects/world-cup/worldcup_schema.sql");
+      await lib.runScript(d, lib.stripPsql(schema), quiet);
+      await loadWorldCupData(d);
+    }
     var pairs = lib.parseQueriesSh(editor.value);
     for (var i = 0; i < pairs.length; i++) {
       logLine("\n" + pairs[i].title);

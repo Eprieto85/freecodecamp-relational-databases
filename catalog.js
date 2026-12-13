@@ -68,6 +68,17 @@ window.EP_CATALOG = [
     ]
   },
   {
+    dir: "03-sql-bash-workshops/student-database-part2",
+    title: { en: "SQL + Bash workshop · Student Database (Part 2)", es: "Taller SQL + Bash · Base de datos de estudiantes (Parte 2)", fr: "Atelier SQL + Bash · Base de données d'étudiants (Partie 2)" },
+    items: [
+      { id: "student-info", f: "student_info.sh", n: "student_info.sh", k: "shq", t: "w",
+        schema: "03-sql-bash-workshops/student-database-part1/students.sql",
+        d: { en: "A report script with 11 queries: WHERE, LIKE / ILIKE, NULL, ORDER BY, LIMIT, aggregates, GROUP BY / HAVING and FULL JOINs. Runs on the Part 1 database; edit a query and run it again.",
+             es: "Un script de reporte con 11 consultas: WHERE, LIKE / ILIKE, NULL, ORDER BY, LIMIT, agregados, GROUP BY / HAVING y FULL JOIN. Corre sobre la base de la Parte 1; edita una consulta y ejecuta de nuevo.",
+             fr: "Un script de rapport avec 11 requêtes : WHERE, LIKE / ILIKE, NULL, ORDER BY, LIMIT, agrégats, GROUP BY / HAVING et FULL JOIN. S'exécute sur la base de la Partie 1 ; modifiez une requête et relancez." } }
+    ]
+  },
+  {
     dir: "projects/celestial-bodies",
     title: { en: "Project 1 · Celestial Bodies", es: "Proyecto 1 · Cuerpos celestes", fr: "Projet 1 · Corps célestes" },
     items: [
