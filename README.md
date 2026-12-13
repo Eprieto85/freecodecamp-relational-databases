@@ -12,6 +12,8 @@ Scripts and SQL from the freeCodeCamp **Relational Databases (v9)** certificatio
 
 ## Live demos
 
+Each database demo has two tabs: **Code** (the SQL or script with its output) and **Client view** (a small app with filters, tables and charts for people who do not read code; every figure comes from a real query and the SQL behind it can be opened). The Client view is available for the Student Database so far; the other databases get theirs next.
+
 SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev)). The Bash programs run in a terminal as JavaScript ports of the same logic; the `.sh` file is shown next to it. Nothing is sent to a server.
 
 ### 01 · Bash scripting
@@ -35,6 +37,7 @@ SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev
 | Workshop | File | Demo |
 |---|---|---|
 | Student Database (Part 1) | `students.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=student-database) |
+| Student Database (Part 1) | **Client view**: registry and teacher app, no code | [▶ Open](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=student-database&v=client) |
 | Student Database (Part 1) | `insert_data.sh` | [▶ View](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=student-insert) |
 
 | Student Database (Part 2) | `student_info.sh` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=student-info) |

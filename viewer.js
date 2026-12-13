@@ -56,7 +56,7 @@ function showMeta() {
   if (!entry) return;
   document.getElementById("ex-title").textContent = entry.f;
   document.getElementById("ex-desc").textContent = mod.title[EP.lang] + " · " + entry.d[EP.lang];
-  document.getElementById("hint").textContent = EP.t("v_hint_" + entry.k);
+  document.getElementById("hint").textContent = EP.t("v_hint_" + entry.k + (entry.schema ? "_db" : ""));
   updateLabels();
 }
 
@@ -281,6 +281,48 @@ if (!entry) {
   else setStatus("v_loading");
 }
 
+/* ---------- Client view (visual app on the same database) ---------- */
+var cvHandle = null, cvStarted = false;
+
+async function startClientView() {
+  cvStarted = true;
+  var cv = await import("./clientview.js");
+  var host = document.getElementById("clientview");
+  try {
+    cvHandle = await cv.mountView(entry.view, host, {
+      lang: function () { return EP.lang; },
+      createDb: async function () {
+        var m = await import(PGLITE_URL);
+        var d2 = new m.PGlite();
+        await d2.query("SELECT 1");
+        return d2;
+      },
+      loadInto: async function (d2) {
+        var txt = await fetchText(entry.schema || (mod.dir + "/" + entry.f));
+        await lib.runScript(d2, lib.stripPsql(txt), quiet);
+      }
+    });
+  } catch (e) {
+    host.textContent = "ERROR: " + (e && e.message ? e.message : e);
+  }
+}
+
+function showTab(which) {
+  var client = which === "client";
+  document.getElementById("codeview").classList.toggle("hidden", client);
+  document.getElementById("clientview").classList.toggle("hidden", !client);
+  document.getElementById("tab-code").classList.toggle("on", !client);
+  document.getElementById("tab-client").classList.toggle("on", client);
+  if (client && !cvStarted) startClientView();
+}
+
+if (entry && entry.view) {
+  document.getElementById("vtabs").classList.remove("hidden");
+  document.getElementById("tab-code").addEventListener("click", function () { showTab("code"); });
+  document.getElementById("tab-client").addEventListener("click", function () { showTab("client"); });
+  if (params.get("v") === "client") showTab("client");
+}
+
 document.getElementById("reset").addEventListener("click", function () { editor.value = original; });
 document.getElementById("clear").addEventListener("click", function () { output.innerHTML = ""; });
 
@@ -298,4 +340,5 @@ window.addEventListener("ep-lang", function () {
   var key = statusEl.getAttribute("data-key");
   if (key) statusEl.textContent = EP.t(key);
   if (presets.options.length) presets.options[0].textContent = EP.t("v_preset");
+  if (cvHandle && cvHandle.rerender) cvHandle.rerender();
 });

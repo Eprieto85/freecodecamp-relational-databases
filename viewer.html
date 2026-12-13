@@ -28,6 +28,13 @@
     <p class="desc" id="ex-desc"></p>
     <p class="hint" id="hint"></p>
 
+    <div class="vtabs hidden" id="vtabs">
+      <button class="vtab on" id="tab-code" type="button" data-i18n="v_tab_code"></button>
+      <button class="vtab" id="tab-client" type="button" data-i18n="v_tab_client"></button>
+    </div>
+    <div id="clientview" class="hidden"></div>
+
+    <div id="codeview">
     <div class="panes">
       <section class="pane">
         <div class="pane-bar">
@@ -62,6 +69,7 @@
         <span></span>
         <button class="btn run" id="runq" type="button" disabled data-i18n="v_runq"></button>
       </div>
+    </div>
     </div>
 
     <p class="status" id="status"></p>
