@@ -308,6 +308,392 @@ VIEWS.students = function (root, db, getLang) {
   return loadBase().then(function () { return render(); }).then(function () { return { rerender: render }; });
 };
 
+/* ================= Shared helpers for the other views ================= */
+function tt(dict, getLang) {
+  return function (k) {
+    var l = getLang();
+    var d = dict[l] || dict.en;
+    if (d[k] !== undefined) return d[k];
+    if (dict.en[k] !== undefined) return dict.en[k];
+    if (TXT[l] && TXT[l][k] !== undefined) return TXT[l][k];
+    return TXT.en[k] !== undefined ? TXT.en[k] : k;
+  };
+}
+
+function kpiBox(label, value, color) {
+  return h("div", { class: "cv-kpi " + color }, [h("strong", { text: String(value) }), h("span", { text: label })]);
+}
+
+/* horizontal bars: items = [{label, value, extra, cls}] */
+function barList(items) {
+  var max = Math.max.apply(null, items.map(function (i) { return Number(i.value); }).concat([1]));
+  return h("div", { class: "cv-chart" }, items.map(function (i) {
+    var bar = h("span", { class: "cv-bar" + (i.cls ? " " + i.cls : "") });
+    bar.style.width = Math.max(6, Math.round(Number(i.value) / max * 100)) + "%";
+    bar.appendChild(h("b", { text: String(i.value) }));
+    return h("div", { class: "cv-row" }, [
+      h("span", { class: "cv-lab", text: i.label }), h("span", { class: "cv-track" }, [bar]),
+      h("span", { class: "cv-avg", text: i.extra === undefined ? "" : String(i.extra) })
+    ]);
+  }));
+}
+
+function shell(root) {
+  var wrap = h("div", { class: "cv" });
+  root.innerHTML = "";
+  root.appendChild(wrap);
+  return wrap;
+}
+
+function titleBar(title, sub) {
+  return h("div", { class: "cv-head" }, [h("div", {}, [h("h2", { text: title }), h("p", { text: sub })])]);
+}
+
+function fmtDate(v) {
+  if (!v) return "";
+  return v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10);
+}
+
+/* ================= View: Video Game Characters ("Character Select") ================= */
+var MARIO = {
+  en: { title: "Character Select", sub: "Video game characters · profile viewer",
+    k_chars: "Characters", k_sounds: "Sounds", k_actions: "Actions", k_home: "Homelands",
+    f_home: "Homeland", f_all: "All homelands", f_search: "Search a character", empty: "No character matches.",
+    born: "Birthday", height: "Height", weight: "Weight", unknown: "Unknown", cmp: "compared with the tallest character",
+    sounds: "Sounds", actions: "Actions it can do", none: "None yet" },
+  es: { title: "Selección de personaje", sub: "Personajes de videojuegos · ficha de cada uno",
+    k_chars: "Personajes", k_sounds: "Sonidos", k_actions: "Acciones", k_home: "Lugares de origen",
+    f_home: "Lugar de origen", f_all: "Todos los lugares", f_search: "Buscar un personaje", empty: "Ningún personaje coincide.",
+    born: "Cumpleaños", height: "Estatura", weight: "Peso", unknown: "Desconocido", cmp: "comparado con el personaje más alto",
+    sounds: "Sonidos", actions: "Acciones que puede hacer", none: "Ninguno aún" },
+  fr: { title: "Sélection du personnage", sub: "Personnages de jeux vidéo · fiche de chacun",
+    k_chars: "Personnages", k_sounds: "Sons", k_actions: "Actions", k_home: "Pays d'origine",
+    f_home: "Pays d'origine", f_all: "Tous les pays", f_search: "Chercher un personnage", empty: "Aucun personnage ne correspond.",
+    born: "Anniversaire", height: "Taille", weight: "Poids", unknown: "Inconnu", cmp: "par rapport au plus grand personnage",
+    sounds: "Sons", actions: "Actions possibles", none: "Aucun pour l'instant" }
+};
+var ACTION_ICON = { run: "🏃", jump: "🦘", duck: "🦆" };
+
+VIEWS.mario = async function (root, db, getLang) {
+  var T = tt(MARIO, getLang);
+  var state = { home: "", q: "", sel: 1 };
+  var wrap = shell(root);
+  var listSql = "SELECT c.character_id, c.name, c.homeland, c.favorite_color,\n       m.birthday, m.height_in_cm, m.weight_in_kg\nFROM characters c\nLEFT JOIN more_info m USING(character_id)\nORDER BY c.character_id;";
+  var all = await rows(db, listSql);
+  var maxH = Math.max.apply(null, all.map(function (r) { return Number(r[5]) || 0; }).concat([1]));
+
+  function colorOf(name) { return String(name || "gray").toLowerCase(); }
+
+  async function render() {
+    wrap.innerHTML = "";
+    var kpiSql = "SELECT (SELECT COUNT(*) FROM characters) AS characters,\n       (SELECT COUNT(*) FROM sounds) AS sounds,\n       (SELECT COUNT(*) FROM actions) AS actions,\n       (SELECT COUNT(DISTINCT homeland) FROM characters) AS homelands;";
+    var k = (await rows(db, kpiSql))[0];
+    wrap.appendChild(titleBar(T("title"), T("sub")));
+    wrap.appendChild(h("div", { class: "cv-kpis" }, [kpiBox(T("k_chars"), k[0], "blue"), kpiBox(T("k_sounds"), k[1], "violet"), kpiBox(T("k_actions"), k[2], "gold"), kpiBox(T("k_home"), k[3], "green")]));
+    wrap.appendChild(sqlBlock(T("sql"), kpiSql).el);
+
+    var homes = [];
+    all.forEach(function (r) { if (r[2] && homes.indexOf(r[2]) < 0) homes.push(r[2]); });
+    var selHome = h("select", {}, [h("option", { value: "", text: T("f_all") })]);
+    homes.forEach(function (x) { selHome.appendChild(h("option", { value: x, text: x })); });
+    selHome.value = state.home;
+    var search = h("input", { type: "search", placeholder: T("f_search"), value: state.q, autocomplete: "off" });
+    wrap.appendChild(h("div", { class: "cv-filters" }, [
+      h("label", {}, [h("span", { text: T("f_home") }), selHome]),
+      h("label", { class: "grow" }, [h("span", { text: T("f_search") }), search])
+    ]));
+
+    var grid = h("div", { class: "cv-grid" });
+    var detail = h("div", { class: "cv-card" });
+    wrap.appendChild(h("div", { class: "cv-card" }, [grid, sqlBlock(T("sql"), listSql).el]));
+    wrap.appendChild(detail);
+
+    function paintGrid() {
+      grid.innerHTML = "";
+      var list = all.filter(function (r) {
+        return (!state.home || r[2] === state.home) && (!state.q.trim() || String(r[1]).toLowerCase().indexOf(state.q.trim().toLowerCase()) > -1);
+      });
+      if (!list.length) { grid.appendChild(h("p", { class: "cv-empty", text: T("empty") })); return; }
+      list.forEach(function (r) {
+        var av = h("span", { class: "cv-av big", text: String(r[1])[0] });
+        av.style.background = colorOf(r[3]);
+        av.style.color = "#0b1020";
+        var b = h("button", { type: "button", class: "cv-char" + (Number(r[0]) === state.sel ? " sel" : "") }, [
+          av, h("strong", { text: r[1] }), h("span", { text: r[2] || "" })
+        ]);
+        b.addEventListener("click", function () { state.sel = Number(r[0]); paintGrid(); showDetail(); });
+        grid.appendChild(b);
+      });
+    }
+
+    async function showDetail() {
+      detail.innerHTML = "";
+      var r = all.filter(function (x) { return Number(x[0]) === state.sel; })[0];
+      if (!r) return;
+      var id = Number(r[0]);
+      var soundSql = "SELECT filename\nFROM sounds\nWHERE character_id = " + id + "\nORDER BY sound_id;";
+      var actionSql = "SELECT a.action\nFROM character_actions ca\nJOIN actions a USING(action_id)\nWHERE ca.character_id = " + id + "\nORDER BY a.action_id;";
+      var snd = await rows(db, soundSql), act = await rows(db, actionSql);
+      var av = h("span", { class: "cv-av huge", text: String(r[1])[0] });
+      av.style.background = colorOf(r[3]); av.style.color = "#0b1020";
+      var hb = h("span", { class: "cv-gbar" });
+      hb.style.width = (r[5] === null ? 0 : Number(r[5]) / maxH * 100) + "%";
+      detail.appendChild(h("div", { class: "cv-profile" }, [
+        av,
+        h("div", {}, [h("h3", { text: r[1] }), h("p", { class: "cv-note", text: (r[2] || "") + " · " + r[3] })])
+      ]));
+      detail.appendChild(h("div", { class: "cv-facts" }, [
+        h("div", {}, [h("span", { text: T("born") }), h("strong", { text: r[4] ? fmtDate(r[4]) : T("unknown") })]),
+        h("div", {}, [h("span", { text: T("height") }), h("strong", { text: r[5] === null ? T("unknown") : r[5] + " cm" }), h("span", { class: "cv-gtrack wide" }, [hb]), h("small", { text: T("cmp") })]),
+        h("div", {}, [h("span", { text: T("weight") }), h("strong", { text: r[6] === null ? T("unknown") : Number(r[6]).toFixed(1) + " kg" })])
+      ]));
+      detail.appendChild(h("h4", { class: "cv-sub", text: T("sounds") }));
+      detail.appendChild(snd.length ? h("div", { class: "cv-chips" }, snd.map(function (s) { return h("span", { class: "cv-chip", text: "🔊 " + s[0] }); })) : h("p", { class: "cv-note", text: T("none") }));
+      detail.appendChild(h("h4", { class: "cv-sub", text: T("actions") }));
+      detail.appendChild(act.length ? h("div", { class: "cv-chips" }, act.map(function (a) { return h("span", { class: "cv-chip act", text: (ACTION_ICON[a[0]] || "•") + " " + a[0] }); })) : h("p", { class: "cv-note", text: T("none") }));
+      detail.appendChild(sqlBlock(T("sql"), soundSql + "\n\n" + actionSql).el);
+    }
+
+    selHome.addEventListener("change", function () { state.home = selHome.value; paintGrid(); });
+    search.addEventListener("input", function () { state.q = search.value; paintGrid(); });
+    paintGrid();
+    await showDetail();
+  }
+
+  await render();
+  return { rerender: render };
+};
+
+/* ================= View: Celestial Bodies ("Space Explorer") ================= */
+var UNI = {
+  en: { title: "Space Explorer", sub: "Galaxies, stars, planets, moons and comets",
+    k_gal: "Galaxies", k_star: "Stars", k_planet: "Planets", k_moon: "Moons", k_comet: "Comets",
+    system: "Explore a star system", pick_star: "Star", no_planets: "No planets registered for this star yet.",
+    km: "radius", moons: "moons", life: "Life", click: "Click a planet to see its moons.", moons_of: "Moons of",
+    types: "Planets by type", types_note: "Bar = number of planets",
+    galaxies: "Galaxies", th_gal: "Galaxy", th_type: "Type", th_dist: "Distance from Earth", th_stars: "Stars in the database", home: "Home",
+    comets: "Comets", years: "years per orbit", none: "None" },
+  es: { title: "Explorador del espacio", sub: "Galaxias, estrellas, planetas, lunas y cometas",
+    k_gal: "Galaxias", k_star: "Estrellas", k_planet: "Planetas", k_moon: "Lunas", k_comet: "Cometas",
+    system: "Explora un sistema estelar", pick_star: "Estrella", no_planets: "Esta estrella aún no tiene planetas registrados.",
+    km: "radio", moons: "lunas", life: "Vida", click: "Haz clic en un planeta para ver sus lunas.", moons_of: "Lunas de",
+    types: "Planetas por tipo", types_note: "Barra = número de planetas",
+    galaxies: "Galaxias", th_gal: "Galaxia", th_type: "Tipo", th_dist: "Distancia a la Tierra", th_stars: "Estrellas en la base", home: "Hogar",
+    comets: "Cometas", years: "años por órbita", none: "Ninguna" },
+  fr: { title: "Explorateur de l'espace", sub: "Galaxies, étoiles, planètes, lunes et comètes",
+    k_gal: "Galaxies", k_star: "Étoiles", k_planet: "Planètes", k_moon: "Lunes", k_comet: "Comètes",
+    system: "Explorez un système stellaire", pick_star: "Étoile", no_planets: "Aucune planète enregistrée pour cette étoile.",
+    km: "rayon", moons: "lunes", life: "Vie", click: "Cliquez sur une planète pour voir ses lunes.", moons_of: "Lunes de",
+    types: "Planètes par type", types_note: "Barre = nombre de planètes",
+    galaxies: "Galaxies", th_gal: "Galaxie", th_type: "Type", th_dist: "Distance de la Terre", th_stars: "Étoiles dans la base", home: "Chez nous",
+    comets: "Comètes", years: "ans par orbite", none: "Aucune" }
+};
+var PLANET_COLOR = { "Terrestrial": "#c08457", "Gas Giant": "#e0b27a", "Ice Giant": "#6ec6e6", "Exoplanet": "#9b8cff", "Super-Earth": "#7fd1a0", "Hypothetical": "#94a3b8" };
+
+VIEWS.universe = async function (root, db, getLang) {
+  var T = tt(UNI, getLang);
+  var state = { star: 1, planet: null };
+  var wrap = shell(root);
+  var stars = await rows(db, "SELECT star_id, name FROM star ORDER BY star_id");
+  if (stars.length && !stars.some(function (s) { return Number(s[0]) === state.star; })) state.star = Number(stars[0][0]);
+
+  function colorOf(type) { return PLANET_COLOR[type] || "hsl(" + hue(String(type)) + " 55% 60%)"; }
+
+  async function render() {
+    wrap.innerHTML = "";
+    var kpiSql = "SELECT (SELECT COUNT(*) FROM galaxy) AS galaxies,\n       (SELECT COUNT(*) FROM star) AS stars,\n       (SELECT COUNT(*) FROM planet) AS planets,\n       (SELECT COUNT(*) FROM moon) AS moons,\n       (SELECT COUNT(*) FROM comet) AS comets;";
+    var k = (await rows(db, kpiSql))[0];
+    wrap.appendChild(titleBar(T("title"), T("sub")));
+    wrap.appendChild(h("div", { class: "cv-kpis" }, [
+      kpiBox(T("k_gal"), k[0], "violet"), kpiBox(T("k_star"), k[1], "gold"), kpiBox(T("k_planet"), k[2], "blue"),
+      kpiBox(T("k_moon"), k[3], "green"), kpiBox(T("k_comet"), k[4], "violet")
+    ]));
+    wrap.appendChild(sqlBlock(T("sql"), kpiSql).el);
+
+    /* star system explorer */
+    var sel = h("select", {}, stars.map(function (s) { return h("option", { value: String(s[0]), text: s[1] }); }));
+    sel.value = String(state.star);
+    var planetHost = h("div", {});
+    var moonHost = h("div", {});
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("system") }),
+      h("div", { class: "cv-filters" }, [h("label", { class: "grow" }, [h("span", { text: T("pick_star") }), sel])]),
+      planetHost, moonHost
+    ]));
+
+    async function showMoons() {
+      moonHost.innerHTML = "";
+      if (!state.planet) { moonHost.appendChild(h("p", { class: "cv-note", text: T("click") })); return; }
+      var moonSql = "SELECT name, diameter_km\nFROM moon\nWHERE planet_id = " + Number(state.planet.id) + "\nORDER BY moon_id;";
+      var ms = await rows(db, moonSql);
+      moonHost.appendChild(h("h4", { class: "cv-sub", text: T("moons_of") + " " + state.planet.name }));
+      moonHost.appendChild(ms.length ? h("div", { class: "cv-chips" }, ms.map(function (m) {
+        return h("span", { class: "cv-chip", text: "🌙 " + m[0] + " · " + Number(m[1]).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " km" });
+      })) : h("p", { class: "cv-note", text: T("none") }));
+      moonHost.appendChild(sqlBlock(T("sql"), moonSql).el);
+    }
+
+    async function showPlanets() {
+      planetHost.innerHTML = "";
+      var sql = "SELECT p.planet_id, p.name, p.planet_type, p.radius_km, p.has_life, COUNT(m.moon_id) AS moons\nFROM planet p\nLEFT JOIN moon m USING(planet_id)\nWHERE p.star_id = " + Number(state.star) + "\nGROUP BY p.planet_id\nORDER BY p.planet_id;";
+      var ps = await rows(db, sql);
+      if (!ps.length) { planetHost.appendChild(h("p", { class: "cv-empty", text: T("no_planets") })); state.planet = null; await showMoons(); return; }
+      var maxR = Math.max.apply(null, ps.map(function (p) { return Number(p[3]) || 0; }).concat([1]));
+      if (state.planet && !ps.some(function (p) { return Number(p[0]) === state.planet.id; })) state.planet = null;
+      var row = h("div", { class: "cv-planets" }, ps.map(function (p) {
+        var size = 30 + Math.round(60 * Math.sqrt((Number(p[3]) || 0) / maxR));
+        var orb = h("span", { class: "cv-orb" });
+        orb.style.width = size + "px"; orb.style.height = size + "px"; orb.style.background = "radial-gradient(circle at 30% 30%, #fff8, " + colorOf(p[2]) + " 55%)";
+        var box = h("span", { class: "cv-orbbox" }, [orb]);
+        var b = h("button", { type: "button", class: "cv-planet" + (state.planet && state.planet.id === Number(p[0]) ? " sel" : "") }, [
+          box, h("strong", { text: p[1] }), h("span", { class: "cv-badge", text: p[2] }),
+          h("small", { text: T("km") + " " + Number(p[3]).toLocaleString("en-US") + " km · " + p[5] + " " + T("moons") + (p[4] ? " · 🌱 " + T("life") : "") })
+        ]);
+        b.addEventListener("click", function () { state.planet = { id: Number(p[0]), name: p[1] }; showPlanets(); });
+        return b;
+      }));
+      planetHost.appendChild(row);
+      planetHost.appendChild(sqlBlock(T("sql"), sql).el);
+      await showMoons();
+    }
+    sel.addEventListener("change", function () { state.star = Number(sel.value); state.planet = null; showPlanets(); });
+    await showPlanets();
+
+    /* planet types */
+    var typeSql = "SELECT planet_type, COUNT(*) AS planets\nFROM planet\nGROUP BY planet_type\nORDER BY planets DESC, planet_type;";
+    var tr = await rows(db, typeSql);
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("types") }), h("p", { class: "cv-note", text: T("types_note") }),
+      barList(tr.map(function (r) { return { label: r[0], value: r[1] }; })), sqlBlock(T("sql"), typeSql).el
+    ]));
+
+    /* galaxies */
+    var galSql = "SELECT g.name, g.galaxy_type, g.distance_from_earth, COUNT(s.star_id) AS stars\nFROM galaxy g\nLEFT JOIN star s USING(galaxy_id)\nGROUP BY g.galaxy_id\nORDER BY g.distance_from_earth;";
+    var gr = await rows(db, galSql);
+    var gtable = h("table", { class: "cv-table" }, [
+      h("thead", {}, [h("tr", {}, [h("th", { text: T("th_gal") }), h("th", { text: T("th_type") }), h("th", { text: T("th_dist") }), h("th", { text: T("th_stars") })])]),
+      h("tbody", {}, gr.map(function (r) {
+        return h("tr", {}, [
+          h("td", { text: r[0] }), h("td", {}, [h("span", { class: "cv-badge", text: r[1] })]),
+          h("td", { text: Number(r[2]) === 0 ? "🏠 " + T("home") : Number(r[2]).toLocaleString("en-US") }), h("td", { text: String(r[3]) })
+        ]);
+      }))
+    ]);
+    wrap.appendChild(h("div", { class: "cv-card" }, [h("h3", { text: T("galaxies") }), h("div", { class: "cv-tablewrap" }, [gtable]), sqlBlock(T("sql"), galSql).el]));
+
+    /* comets */
+    var cometSql = "SELECT name, orbital_period_years\nFROM comet\nORDER BY orbital_period_years;";
+    var cr = await rows(db, cometSql);
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("comets") }),
+      h("div", { class: "cv-chips" }, cr.map(function (c) { return h("span", { class: "cv-chip", text: "☄️ " + c[0] + " · " + Number(c[1]).toLocaleString("en-US") + " " + T("years") }); })),
+      sqlBlock(T("sql"), cometSql).el
+    ]));
+  }
+
+  await render();
+  return { rerender: render };
+};
+
+/* ================= View: World Cup ("Tournament Center") ================= */
+var WC = {
+  en: { title: "Tournament Center", sub: "World Cup results by year",
+    year: "Tournament", champion: "Champion", k_games: "Games", k_goals: "Goals", k_avg: "Goals per game", k_teams: "Teams",
+    wins: "Wins in", wins_note: "Bar = games won",
+    rounds: "Games", finals: "All finals", th_year: "Year", th_champ: "Champion", th_runner: "Runner-up", th_score: "Score", pick: "Click a row to open that year.",
+    r_Eighth: "Round of 16", r_Quarter: "Quarter-finals", r_Semi: "Semi-finals", r_Third: "Third place", r_Final: "Final" },
+  es: { title: "Centro del torneo", sub: "Resultados de la Copa del Mundo por año",
+    year: "Torneo", champion: "Campeón", k_games: "Partidos", k_goals: "Goles", k_avg: "Goles por partido", k_teams: "Equipos",
+    wins: "Victorias en", wins_note: "Barra = partidos ganados",
+    rounds: "Partidos", finals: "Todas las finales", th_year: "Año", th_champ: "Campeón", th_runner: "Subcampeón", th_score: "Marcador", pick: "Haz clic en una fila para abrir ese año.",
+    r_Eighth: "Octavos de final", r_Quarter: "Cuartos de final", r_Semi: "Semifinales", r_Third: "Tercer puesto", r_Final: "Final" },
+  fr: { title: "Centre du tournoi", sub: "Résultats de la Coupe du monde par année",
+    year: "Tournoi", champion: "Champion", k_games: "Matchs", k_goals: "Buts", k_avg: "Buts par match", k_teams: "Équipes",
+    wins: "Victoires en", wins_note: "Barre = matchs gagnés",
+    rounds: "Matchs", finals: "Toutes les finales", th_year: "Année", th_champ: "Champion", th_runner: "Finaliste", th_score: "Score", pick: "Cliquez sur une ligne pour ouvrir cette année.",
+    r_Eighth: "Huitièmes de finale", r_Quarter: "Quarts de finale", r_Semi: "Demi-finales", r_Third: "Troisième place", r_Final: "Finale" }
+};
+var ROUND_ORDER = ["Eighth-Final", "Quarter-Final", "Semi-Final", "Third Place", "Final"];
+var ROUND_KEY = { "Eighth-Final": "r_Eighth", "Quarter-Final": "r_Quarter", "Semi-Final": "r_Semi", "Third Place": "r_Third", "Final": "r_Final" };
+
+VIEWS.worldcup = async function (root, db, getLang) {
+  var T = tt(WC, getLang);
+  var wrap = shell(root);
+  var years = (await rows(db, "SELECT DISTINCT year FROM games ORDER BY year DESC")).map(function (r) { return Number(r[0]); });
+  var state = { year: years[0] };
+
+  async function render() {
+    wrap.innerHTML = "";
+    wrap.appendChild(titleBar(T("title"), T("sub")));
+    var y = Number(state.year);
+
+    var yearBar = h("div", { class: "cv-years" }, years.map(function (yr) {
+      var b = h("button", { type: "button", class: "cv-yr" + (yr === y ? " on" : ""), text: String(yr) });
+      b.addEventListener("click", function () { state.year = yr; render(); });
+      return b;
+    }));
+    wrap.appendChild(h("div", { class: "cv-filters" }, [h("label", { class: "grow" }, [h("span", { text: T("year") }), yearBar])]));
+
+    var champSql = "SELECT t.name\nFROM games g\nJOIN teams t ON t.team_id = g.winner_id\nWHERE g.year = " + y + " AND g.round = 'Final';";
+    var ch = await rows(db, champSql);
+    wrap.appendChild(h("div", { class: "cv-champ" }, [
+      h("span", { class: "cv-trophy", text: "🏆" }),
+      h("div", {}, [h("small", { text: T("champion") + " " + y }), h("strong", { text: ch.length ? ch[0][0] : "–" })])
+    ]));
+
+    var kpiSql = "SELECT COUNT(*) AS games,\n       SUM(winner_goals + opponent_goals) AS goals,\n       ROUND(AVG(winner_goals + opponent_goals), 2) AS goals_per_game,\n       (SELECT COUNT(*) FROM (SELECT winner_id FROM games WHERE year = " + y + "\n                              UNION SELECT opponent_id FROM games WHERE year = " + y + ") x) AS teams\nFROM games\nWHERE year = " + y + ";";
+    var k = (await rows(db, kpiSql))[0];
+    wrap.appendChild(h("div", { class: "cv-kpis" }, [
+      kpiBox(T("k_games"), k[0], "blue"), kpiBox(T("k_goals"), k[1], "gold"), kpiBox(T("k_avg"), Number(k[2]).toFixed(2), "green"), kpiBox(T("k_teams"), k[3], "violet")
+    ]));
+    wrap.appendChild(sqlBlock(T("sql"), kpiSql).el);
+
+    /* games by round */
+    var gameSql = "SELECT g.round, w.name AS winner, o.name AS opponent, g.winner_goals, g.opponent_goals\nFROM games g\nJOIN teams w ON w.team_id = g.winner_id\nJOIN teams o ON o.team_id = g.opponent_id\nWHERE g.year = " + y + "\nORDER BY g.game_id;";
+    var gr = await rows(db, gameSql);
+    var byRound = {};
+    gr.forEach(function (r) { (byRound[r[0]] = byRound[r[0]] || []).push(r); });
+    var rounds = Object.keys(byRound).sort(function (a, b) { return ROUND_ORDER.indexOf(a) - ROUND_ORDER.indexOf(b); });
+    var gamesCard = h("div", { class: "cv-card" }, [h("h3", { text: T("rounds") + " " + y })]);
+    rounds.forEach(function (rd) {
+      gamesCard.appendChild(h("h4", { class: "cv-sub", text: ROUND_KEY[rd] ? T(ROUND_KEY[rd]) : rd }));
+      gamesCard.appendChild(h("div", { class: "cv-scores" }, byRound[rd].map(function (g) {
+        return h("div", { class: "cv-score" + (rd === "Final" ? " final" : "") }, [
+          h("span", { class: "w", text: g[1] }), h("b", { text: g[3] + " – " + g[4] }), h("span", { class: "o", text: g[2] })
+        ]);
+      })));
+    });
+    gamesCard.appendChild(sqlBlock(T("sql"), gameSql).el);
+    wrap.appendChild(gamesCard);
+
+    /* wins chart */
+    var winSql = "SELECT t.name, COUNT(*) AS wins\nFROM games g\nJOIN teams t ON t.team_id = g.winner_id\nWHERE g.year = " + y + "\nGROUP BY t.name\nORDER BY wins DESC, t.name\nLIMIT 8;";
+    var wr = await rows(db, winSql);
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("wins") + " " + y }), h("p", { class: "cv-note", text: T("wins_note") }),
+      barList(wr.map(function (r) { return { label: r[0], value: r[1] }; })), sqlBlock(T("sql"), winSql).el
+    ]));
+
+    /* all finals */
+    var finSql = "SELECT g.year, w.name AS champion, o.name AS runner_up, g.winner_goals, g.opponent_goals\nFROM games g\nJOIN teams w ON w.team_id = g.winner_id\nJOIN teams o ON o.team_id = g.opponent_id\nWHERE g.round = 'Final'\nORDER BY g.year DESC;";
+    var fr = await rows(db, finSql);
+    var ftable = h("table", { class: "cv-table" }, [
+      h("thead", {}, [h("tr", {}, [h("th", { text: T("th_year") }), h("th", { text: T("th_champ") }), h("th", { text: T("th_runner") }), h("th", { text: T("th_score") })])]),
+      h("tbody", {}, fr.map(function (r) {
+        var tr = h("tr", { class: "clickable" + (Number(r[0]) === y ? " on" : "") }, [
+          h("td", { text: String(r[0]) }), h("td", { text: "🏆 " + r[1] }), h("td", { text: r[2] }), h("td", { text: r[3] + " – " + r[4] })
+        ]);
+        tr.addEventListener("click", function () { state.year = Number(r[0]); render(); });
+        return tr;
+      }))
+    ]);
+    wrap.appendChild(h("div", { class: "cv-card" }, [h("h3", { text: T("finals") }), h("p", { class: "cv-note", text: T("pick") }), h("div", { class: "cv-tablewrap" }, [ftable]), sqlBlock(T("sql"), finSql).el]));
+  }
+
+  await render();
+  return { rerender: render };
+};
+
 /* Entry point used by viewer.js. ctx = { createDb(), loadSql(), lang() } */
 export async function mountView(name, root, ctx) {
   var build = VIEWS[name];

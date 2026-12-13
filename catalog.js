@@ -35,7 +35,7 @@ window.EP_CATALOG = [
     dir: "02-sql-workshops",
     title: { en: "SQL workshops", es: "Talleres de SQL", fr: "Ateliers SQL" },
     items: [
-      { id: "mario-database", f: "mario_database.sql", n: "Video Game Characters", k: "sql", t: "w",
+      { id: "mario-database", f: "mario_database.sql", n: "Video Game Characters", k: "sql", t: "w", view: "mario",
         d: { en: "Five related tables: one-to-one, one-to-many and many-to-many (junction table), with FULL JOINs.",
              es: "Cinco tablas relacionadas: uno a uno, uno a muchos y muchos a muchos (tabla intermedia), con FULL JOIN.",
              fr: "Cinq tables liées : un à un, un à plusieurs et plusieurs à plusieurs (table de jonction), avec FULL JOIN." },
@@ -82,7 +82,7 @@ window.EP_CATALOG = [
     dir: "projects/celestial-bodies",
     title: { en: "Project 1 · Celestial Bodies", es: "Proyecto 1 · Cuerpos celestes", fr: "Projet 1 · Corps célestes" },
     items: [
-      { id: "celestial-bodies", f: "universe.sql", n: "Celestial Bodies Database", k: "sql", t: "p",
+      { id: "celestial-bodies", f: "universe.sql", n: "Celestial Bodies Database", k: "sql", t: "p", view: "universe",
         d: { en: "Five tables (galaxy, star, planet, moon, comet) with primary keys, foreign keys and data.",
              es: "Cinco tablas (galaxy, star, planet, moon, comet) con claves primarias, claves foráneas y datos.",
              fr: "Cinq tables (galaxy, star, planet, moon, comet) avec clés primaires, clés étrangères et données." },
@@ -98,7 +98,7 @@ window.EP_CATALOG = [
     dir: "projects/world-cup",
     title: { en: "Project 2 · World Cup", es: "Proyecto 2 · Copa del Mundo", fr: "Projet 2 · Coupe du monde" },
     items: [
-      { id: "world-cup", f: "worldcup_schema.sql", n: "World Cup schema + data", k: "sql", t: "p", draft: true, setup: "worldcup",
+      { id: "world-cup", f: "worldcup_schema.sql", n: "World Cup schema + data", k: "sql", t: "p", draft: true, setup: "worldcup", view: "worldcup",
         d: { en: "The teams and games tables, loaded with the data from games.csv.",
              es: "Las tablas teams y games, cargadas con los datos de games.csv.",
              fr: "Les tables teams et games, chargées avec les données de games.csv." },
@@ -108,7 +108,7 @@ window.EP_CATALOG = [
           "SELECT name, COUNT(*) AS wins FROM teams INNER JOIN games ON teams.team_id = games.winner_id GROUP BY name ORDER BY wins DESC, name LIMIT 5;",
           "SELECT * FROM games ORDER BY game_id LIMIT 5;"
         ] },
-      { id: "world-cup-queries", f: "queries.sh", n: "queries.sh", k: "shq", t: "p", draft: true,
+      { id: "world-cup-queries", f: "queries.sh", n: "queries.sh", k: "shq", t: "p", draft: true, view: "worldcup",
         d: { en: "The 13 report queries, run on the database above. Edit one and run it again.",
              es: "Las 13 consultas del reporte, ejecutadas sobre la base anterior. Edita una y vuelve a ejecutar.",
              fr: "Les 13 requêtes du rapport, exécutées sur la base ci-dessus. Modifiez-en une et relancez." } },

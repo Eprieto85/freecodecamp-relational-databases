@@ -284,6 +284,54 @@ code { font-family: "JetBrains Mono", Consolas, monospace; background: rgba(255,
 .cv-chip { padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; background: rgba(167, 139, 250, 0.16); color: #ddd6fe; }
 .cv-chip.risk { background: rgba(248, 113, 113, 0.18); color: #fecaca; }
 
+/* extra pieces used by the Character Select, Space Explorer and Tournament Center views */
+.cv-sub { margin: 14px 0 6px; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cv-av.big { width: 56px; height: 56px; font-size: 1.4rem; }
+.cv-av.huge { width: 76px; height: 76px; font-size: 2rem; }
+.cv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.cv-char { display: grid; justify-items: center; gap: 6px; padding: 14px 8px; border-radius: 12px; cursor: pointer; font: inherit; color: var(--text);
+  background: rgba(255, 255, 255, 0.04); border: 2px solid var(--line); transition: transform 0.15s, border-color 0.15s; }
+.cv-char:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.35); }
+.cv-char.sel { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2); }
+.cv-char span:last-child { color: var(--muted); font-size: 0.75rem; text-align: center; }
+.cv-profile { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+.cv-profile h3 { margin: 0; font-size: 1.4rem; }
+.cv-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.cv-facts > div { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
+.cv-facts span { color: var(--muted); font-size: 0.75rem; }
+.cv-facts strong { font-size: 1.1rem; }
+.cv-facts small { color: var(--muted); font-size: 0.7rem; }
+.cv-gtrack.wide { width: 100%; height: 8px; }
+.cv-chip.act { background: rgba(74, 222, 128, 0.15); color: #bbf7d0; }
+
+.cv-planets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 8px 0; }
+.cv-planet { display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border-radius: 12px; cursor: pointer; font: inherit; color: var(--text); text-align: center;
+  background: rgba(255, 255, 255, 0.04); border: 2px solid var(--line); transition: transform 0.15s, border-color 0.15s; }
+.cv-planet:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.35); }
+.cv-planet.sel { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2); }
+.cv-planet small { color: var(--muted); font-size: 0.72rem; line-height: 1.35; }
+.cv-orbbox { display: grid; place-items: center; width: 96px; height: 96px; }
+.cv-orb { display: block; border-radius: 50%; box-shadow: 0 0 18px rgba(255, 255, 255, 0.15); }
+
+.cv-years { display: flex; flex-wrap: wrap; gap: 6px; }
+.cv-yr { font: inherit; font-weight: 700; padding: 7px 14px; border-radius: 999px; cursor: pointer; color: var(--text); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); }
+.cv-yr:hover { background: rgba(255, 255, 255, 0.12); }
+.cv-yr.on { color: #1c1917; background: var(--gold); border-color: var(--gold); }
+.cv-champ { display: flex; align-items: center; gap: 14px; margin: 14px 0 10px; padding: 16px 18px; border-radius: 14px; border: 1px solid rgba(251, 191, 36, 0.5);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(251, 191, 36, 0.06)); }
+.cv-champ small { display: block; color: #fde68a; font-size: 0.8rem; }
+.cv-champ strong { font-size: 1.6rem; }
+.cv-trophy { font-size: 2.4rem; line-height: 1; }
+.cv-scores { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.cv-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
+.cv-score .w { text-align: right; font-weight: 700; color: #bbf7d0; }
+.cv-score .o { color: var(--muted); }
+.cv-score b { padding: 2px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); white-space: nowrap; }
+.cv-score.final { border-color: rgba(251, 191, 36, 0.6); background: rgba(251, 191, 36, 0.08); }
+.cv-table tbody tr.clickable { cursor: pointer; }
+.cv-table tbody tr.on { background: rgba(251, 191, 36, 0.12); }
+
 .cv-details { margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
 .cv-details summary { cursor: pointer; }
 .cv-sql { margin: 8px 0 0; padding: 12px; border-radius: 10px; overflow-x: auto; background: #0a0f1d; color: #bbf7d0; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.8rem; line-height: 1.5; }

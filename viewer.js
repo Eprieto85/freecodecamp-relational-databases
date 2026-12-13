@@ -286,7 +286,7 @@ var cvHandle = null, cvStarted = false;
 
 async function startClientView() {
   cvStarted = true;
-  var cv = await import("./clientview.js?v=20261212b");
+  var cv = await import("./clientview.js?v=20261212e");
   var host = document.getElementById("clientview");
   try {
     cvHandle = await cv.mountView(entry.view, host, {
@@ -298,6 +298,11 @@ async function startClientView() {
         return d2;
       },
       loadInto: async function (d2) {
+        if (entry.view === "worldcup") {
+          await lib.runScript(d2, lib.stripPsql(await fetchText("projects/world-cup/worldcup_schema.sql")), quiet);
+          await loadWorldCupData(d2);
+          return;
+        }
         var txt = await fetchText(entry.schema || (mod.dir + "/" + entry.f));
         await lib.runScript(d2, lib.stripPsql(txt), quiet);
       }

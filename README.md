@@ -12,7 +12,7 @@ Scripts and SQL from the freeCodeCamp **Relational Databases (v9)** certificatio
 
 ## Live demos
 
-Each database demo opens on **Code** (the SQL or script with its output). A blinking **✨ Client view** card invites you to switch to a small app with filters, tables and charts for people who do not read code; every figure comes from a real query and the SQL behind it can be opened. The Client view is available for the Student Database so far; the other databases get theirs next.
+Each database demo opens on **Code** (the SQL or script with its output). A blinking **✨ Client view** card invites you to switch to a small app with filters, tables and charts for people who do not read code; every figure comes from a real query and the SQL behind it can be opened. The Client view is available for the Student Database (registry and teacher app), Video Game Characters (character select), Celestial Bodies (space explorer) and World Cup (tournament center); the other projects get theirs when I finish them.
 
 SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev)). The Bash programs run in a terminal as JavaScript ports of the same logic; the `.sh` file is shown next to it. Nothing is sent to a server.
 
