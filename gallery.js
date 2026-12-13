@@ -62,6 +62,7 @@
         tags.appendChild(el("span", "tag " + it.t, esc(EP.t(it.t === "w" ? "ws" : "pr"))));
         if (KIND[it.k]) tags.appendChild(el("span", "tag k", esc(KIND[it.k])));
         if (it.draft) tags.appendChild(el("span", "tag draft", esc(EP.t("draft"))));
+        if (it.view) tags.appendChild(el("span", "tag cv", "✨ " + esc(EP.t("cv_tag"))));
         card.appendChild(tags);
         card.appendChild(el("h3", "", esc(it.f)));
         card.appendChild(el("p", "", esc(it.d[EP.lang])));
@@ -72,6 +73,11 @@
           var run = el("a", "btn run", esc(EP.t("run")));
           run.href = "viewer.html?d=" + encodeURIComponent(it.id);
           actions.appendChild(run);
+        }
+        if (it.view) {
+          var cvb = el("a", "btn cvbtn", esc(EP.t("cv_btn")));
+          cvb.href = "viewer.html?d=" + encodeURIComponent(it.id) + "&v=client";
+          actions.appendChild(cvb);
         }
         var src = el("a", "btn ghost", esc(EP.t("code")));
         src.href = REPO + m.dir + "/" + it.f;

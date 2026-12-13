@@ -150,6 +150,24 @@ code { font-family: "JetBrains Mono", Consolas, monospace; background: rgba(255,
 .vtab:hover { color: var(--text); }
 .vtab.on { color: #1c1917; background: var(--gold); }
 
+/* Eye-catching entry points to the client view */
+.vtab-client { display: inline-flex; align-items: center; gap: 7px; color: #fff; background: linear-gradient(135deg, #7c3aed, #2563eb); box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.7); animation: cvpulse 2s infinite; }
+.vtab-client:hover { color: #fff; filter: brightness(1.12); }
+.vtab-client.on { color: #1c1917; background: var(--gold); animation: none; }
+.newb { font-style: normal; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; color: #1c1917; background: var(--gold); }
+.vtab-client.on .newb { color: #fff; background: #7c3aed; }
+@keyframes cvpulse { 0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.65); } 70% { box-shadow: 0 0 0 12px rgba(124, 58, 237, 0); } 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); } }
+@media (prefers-reduced-motion: reduce) { .vtab-client { animation: none; } }
+
+.cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(167, 139, 250, 0.5); background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(37, 99, 235, 0.18)); }
+.cta-text { display: grid; gap: 2px; flex: 1 1 280px; }
+.cta-text strong { font-size: 1rem; }
+.cta-text span { color: var(--muted); font-size: 0.85rem; }
+
+.tag.cv { color: #ede9fe; background: linear-gradient(135deg, rgba(124, 58, 237, 0.5), rgba(37, 99, 235, 0.45)); border: 1px solid rgba(167, 139, 250, 0.7); }
+.btn.cvbtn { color: #fff; background: linear-gradient(135deg, #7c3aed, #2563eb); }
+.btn.cvbtn:hover { filter: brightness(1.15); }
+
 /* ---------- Client view (visual app) ---------- */
 .cv { border-radius: 16px; background: var(--panel); border: 1px solid var(--line); padding: 18px; }
 .cv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }

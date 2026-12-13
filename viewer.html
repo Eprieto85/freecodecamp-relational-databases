@@ -29,12 +29,16 @@
     <p class="hint" id="hint"></p>
 
     <div class="vtabs hidden" id="vtabs">
-      <button class="vtab on" id="tab-code" type="button" data-i18n="v_tab_code"></button>
-      <button class="vtab" id="tab-client" type="button" data-i18n="v_tab_client"></button>
+      <button class="vtab on" id="tab-code" type="button"><span data-i18n="v_tab_code"></span></button>
+      <button class="vtab vtab-client" id="tab-client" type="button"><span class="spark">✨</span><span data-i18n="v_tab_client"></span><em class="newb" data-i18n="v_new"></em></button>
     </div>
     <div id="clientview" class="hidden"></div>
 
     <div id="codeview">
+    <div class="cta hidden" id="cta">
+      <div class="cta-text"><strong data-i18n="v_cta_title"></strong><span data-i18n="v_cta_text"></span></div>
+      <button class="btn run" id="cta-btn" type="button" data-i18n="v_cta_btn"></button>
+    </div>
     <div class="panes">
       <section class="pane">
         <div class="pane-bar">
