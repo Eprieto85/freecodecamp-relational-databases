@@ -286,7 +286,7 @@ var cvHandle = null, cvStarted = false;
 
 async function startClientView() {
   cvStarted = true;
-  var cv = await import("./clientview.js");
+  var cv = await import("./clientview.js?v=20261212b");
   var host = document.getElementById("clientview");
   try {
     cvHandle = await cv.mountView(entry.view, host, {

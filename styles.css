@@ -191,11 +191,29 @@ code { font-family: "JetBrains Mono", Consolas, monospace; background: rgba(255,
   0%, 100% { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.75), 0 0 14px rgba(124, 58, 237, 0.35); filter: brightness(1); }
   50% { box-shadow: 0 0 0 10px rgba(167, 139, 250, 0), 0 0 30px rgba(124, 58, 237, 0.85); filter: brightness(1.35); }
 }
-.mode-client:not(.on) { animation: cvblink 1.3s ease-in-out infinite; }
+@keyframes cvcolors {
+  0% { background-position: 0% 50%; border-color: #a78bfa; }
+  33% { border-color: #fbbf24; }
+  66% { border-color: #4ade80; }
+  100% { background-position: 200% 50%; border-color: #a78bfa; }
+}
+@keyframes cvhand { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-10px) rotate(8deg); } }
+.mode { position: relative; }
+.mode-client:not(.on) {
+  background: linear-gradient(110deg, #7c3aed, #2563eb, #db2777, #7c3aed); background-size: 300% 100%;
+  animation: cvblink 1.3s ease-in-out infinite, cvcolors 3s linear infinite;
+}
+.mode-client:not(.on) small { color: #fff; }
+.mode-client:not(.on)::after {
+  content: "👆"; position: absolute; right: 18px; bottom: -22px; font-size: 1.9rem; line-height: 1;
+  animation: cvhand 0.9s ease-in-out infinite; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
 .mode-client:not(.on):hover { animation: none; }
+.mode-client:not(.on):hover::after { animation: none; }
+.modes { margin-bottom: 32px; }
 .btn.cvbtn { animation: cvblink 1.3s ease-in-out infinite; }
 .btn.cvbtn:hover { animation: none; }
-@media (prefers-reduced-motion: reduce) { .mode-client:not(.on), .btn.cvbtn { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mode-client:not(.on), .mode-client:not(.on)::after, .btn.cvbtn { animation: none; } }
 
 /* ---------- Client view (visual app) ---------- */
 .cv { border-radius: 16px; background: var(--panel); border: 1px solid var(--line); padding: 18px; }
