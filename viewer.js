@@ -298,11 +298,6 @@ async function startClientView() {
         return d2;
       },
       loadInto: async function (d2) {
-        if (entry.view === "worldcup") {
-          await lib.runScript(d2, lib.stripPsql(await fetchText("projects/world-cup/worldcup_schema.sql")), quiet);
-          await loadWorldCupData(d2);
-          return;
-        }
         var txt = await fetchText(entry.schema || (mod.dir + "/" + entry.f));
         await lib.runScript(d2, lib.stripPsql(txt), quiet);
       }
