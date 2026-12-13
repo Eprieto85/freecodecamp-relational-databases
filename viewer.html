@@ -28,17 +28,19 @@
     <p class="desc" id="ex-desc"></p>
     <p class="hint" id="hint"></p>
 
-    <div class="vtabs hidden" id="vtabs">
-      <button class="vtab on" id="tab-code" type="button"><span data-i18n="v_tab_code"></span></button>
-      <button class="vtab vtab-client" id="tab-client" type="button"><span class="spark">✨</span><span data-i18n="v_tab_client"></span><em class="newb" data-i18n="v_new"></em></button>
+    <div class="modes hidden" id="vtabs">
+      <button class="mode mode-client on" id="tab-client" type="button">
+        <span class="mi">✨</span>
+        <span class="mt"><strong data-i18n="v_tab_client"></strong><small data-i18n="v_mode_client"></small></span>
+      </button>
+      <button class="mode mode-code" id="tab-code" type="button">
+        <span class="mi">&lt;/&gt;</span>
+        <span class="mt"><strong data-i18n="v_tab_code"></strong><small data-i18n="v_mode_code"></small></span>
+      </button>
     </div>
     <div id="clientview" class="hidden"></div>
 
     <div id="codeview">
-    <div class="cta hidden" id="cta">
-      <div class="cta-text"><strong data-i18n="v_cta_title"></strong><span data-i18n="v_cta_text"></span></div>
-      <button class="btn run" id="cta-btn" type="button" data-i18n="v_cta_btn"></button>
-    </div>
     <div class="panes">
       <section class="pane">
         <div class="pane-bar">

@@ -318,11 +318,10 @@ function showTab(which) {
 
 if (entry && entry.view) {
   document.getElementById("vtabs").classList.remove("hidden");
-  document.getElementById("cta").classList.remove("hidden");
-  document.getElementById("cta-btn").addEventListener("click", function () { showTab("client"); window.scrollTo({ top: 0, behavior: "smooth" }); });
   document.getElementById("tab-code").addEventListener("click", function () { showTab("code"); });
   document.getElementById("tab-client").addEventListener("click", function () { showTab("client"); });
-  if (params.get("v") === "client") showTab("client");
+  /* the app is the default: visitors who do not read code see something useful first; ?v=code opens the code */
+  showTab(params.get("v") === "code" ? "code" : "client");
 }
 
 document.getElementById("reset").addEventListener("click", function () { editor.value = original; });
