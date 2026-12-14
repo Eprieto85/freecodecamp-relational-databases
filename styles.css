@@ -332,6 +332,13 @@ code { font-family: "JetBrains Mono", Consolas, monospace; background: rgba(255,
 .cv-table tbody tr.clickable { cursor: pointer; }
 .cv-table tbody tr.on { background: rgba(251, 191, 36, 0.12); }
 
+.cv-step { margin: 16px 0 8px; font-size: 1rem; }
+.cv-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cv-form input, .cv-fwide input { padding: 9px 12px; border-radius: 8px; font: inherit; font-size: 0.9rem; min-width: 220px; color: var(--text); background: #0a0f1d; border: 1px solid var(--line); outline: 0; }
+.cv-fwide { display: block; margin-top: 8px; }
+.cv-confirm { margin-top: 14px; padding: 14px 16px; border-radius: 12px; font-weight: 700; color: #bbf7d0; background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.5); }
+.cv-error { margin: 10px 0 0; color: #fecaca; font-size: 0.85rem; }
+
 .cv-details { margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
 .cv-details summary { cursor: pointer; }
 .cv-sql { margin: 8px 0 0; padding: 12px; border-radius: 10px; overflow-x: auto; background: #0a0f1d; color: #bbf7d0; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.8rem; line-height: 1.5; }

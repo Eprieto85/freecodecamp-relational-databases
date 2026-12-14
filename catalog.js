@@ -123,16 +123,16 @@ window.EP_CATALOG = [
     dir: "projects/salon",
     title: { en: "Project 3 · Salon", es: "Proyecto 3 · Salón", fr: "Projet 3 · Salon" },
     items: [
-      { id: "salon", f: "salon_schema.sql", n: "Salon schema", k: "sql", t: "p", draft: true,
-        d: { en: "customers, services and appointments, with the five services already inserted.",
-             es: "customers, services y appointments, con los cinco servicios ya insertados.",
-             fr: "customers, services et appointments, avec les cinq services déjà insérés." },
+      { id: "salon", f: "salon.sql", n: "Salon Appointment Scheduler", k: "sql", t: "p", view: "salon",
+        d: { en: "My pg_dump of the salon database: customers, services (cut, color, perm, style) and appointments, linked by foreign keys.",
+             es: "Mi pg_dump de la base salon: customers, services (cut, color, perm, style) y appointments, enlazadas por claves foráneas.",
+             fr: "Mon pg_dump de la base salon : customers, services (cut, color, perm, style) et appointments, reliées par des clés étrangères." },
         q: [
-          "SELECT * FROM services;",
-          "INSERT INTO customers(phone, name) VALUES ('555-1234', 'Ana') RETURNING *;",
-          "INSERT INTO customers(phone, name) VALUES ('555-1234', 'Ana'); INSERT INTO appointments(customer_id, service_id, time) VALUES (1, 2, '10:30'); SELECT c.name, s.name AS service, a.time FROM appointments a JOIN customers c USING(customer_id) JOIN services s USING(service_id);"
+          "SELECT * FROM services ORDER BY service_id;",
+          "SELECT c.name, s.name AS service, a.time FROM appointments a JOIN customers c USING(customer_id) JOIN services s USING(service_id);",
+          "SELECT c.name, COUNT(a.appointment_id) AS appointments FROM customers c LEFT JOIN appointments a USING(customer_id) GROUP BY c.name ORDER BY c.name;"
         ] },
-      { id: "salon-sh", f: "salon.sh", n: "salon.sh", k: "src", t: "p", draft: true,
+      { id: "salon-sh", f: "salon.sh", n: "salon.sh", k: "src", t: "p",
         d: { en: "Interactive menu: lists services, asks for phone, name and time, books the appointment.",
              es: "Menú interactivo: lista servicios, pide teléfono, nombre y hora, y agenda la cita.",
              fr: "Menu interactif : liste les services, demande téléphone, nom et heure, réserve le rendez-vous." } }

@@ -12,7 +12,7 @@ Scripts and SQL from the freeCodeCamp **Relational Databases (v9)** certificatio
 
 ## Live demos
 
-Each database demo opens on **Code** (the SQL or script with its output). A blinking **✨ Client view** card invites you to switch to a small app with filters, tables and charts for people who do not read code; every figure comes from a real query and the SQL behind it can be opened. The Client view is available for the Student Database (registry and teacher app), Video Game Characters (character select), Celestial Bodies (space explorer) and World Cup (tournament center); the other projects get theirs when I finish them.
+Each database demo opens on **Code** (the SQL or script with its output). A blinking **✨ Client view** card invites you to switch to a small app with filters, tables and charts for people who do not read code; every figure comes from a real query and the SQL behind it can be opened. The Client view is available for the Student Database (registry and teacher app), Video Game Characters (character select), Celestial Bodies (space explorer), World Cup (tournament center) and Salon (booking app that inserts real rows); the other projects get theirs when I finish them.
 
 SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev)). The Bash programs run in a terminal as JavaScript ports of the same logic; the `.sh` file is shown next to it. Nothing is sent to a server.
 
@@ -48,10 +48,10 @@ SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev
 | Celestial Bodies | `universe.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=celestial-bodies) |
 | World Cup | `worldcup.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=world-cup) |
 | World Cup | `queries.sh` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=world-cup-queries) |
-| Salon | `salon_schema.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=salon) |
+| Salon | `salon.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=salon) |
 | Number Guessing Game | `number_guess_schema.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=number-guess) |
 
-The interactive scripts (`salon.sh`, `element.sh`, `number_guess.sh`) and `fix_database.sql` have no live demo yet; I add it when each project is validated.
+The interactive scripts (`element.sh`, `number_guess.sh`) and `fix_database.sql` have no live demo yet; I add it when each project is validated. `salon.sh` is shown as source next to its booking app (Client view).
 
 ---
 
@@ -67,7 +67,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 | `03-sql-bash-workshops/student-database-part2/` | Shell | `student_info.sh`: 11 report queries on the `students` database (filters, patterns, NULL, aggregates, JOINs) |
 | `projects/celestial-bodies/` | SQL | `universe.sql`: my `pg_dump` of the `universe` database (project passed all freeCodeCamp tests) |
 | `projects/world-cup/` | Shell + SQL | `insert_data.sh`, `queries.sh`, `worldcup.sql` (my `pg_dump`) and `games.csv` (project passed all freeCodeCamp tests) |
-| `projects/salon/` | Shell + SQL | `salon.sh` and its schema |
+| `projects/salon/` | Shell + SQL | `salon.sh` (interactive menu) and `salon.sql` (my `pg_dump`; project passed all freeCodeCamp tests) |
 | `projects/periodic-table/` | Shell + SQL | `fix_database.sql` and `element.sh` |
 | `projects/number-guessing-game/` | Shell + SQL | `number_guess.sh` and its schema |
 | root | JavaScript, HTML, CSS | The live-demo site (`index.html`, `viewer.html`, `lib.js`, ...) |
@@ -80,7 +80,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 |---|---------|----------|--------|
 | 1 | [Celestial Bodies Database](projects/celestial-bodies/) | Tables, primary and foreign keys, data types, `pg_dump` | ✅ Done (Dec 2026) |
 | 2 | [World Cup Database](projects/world-cup/) | CSV import with Bash, joins, aggregate queries | ✅ Done (Dec 13, 2026) |
-| 3 | [Salon Appointment Scheduler](projects/salon/) | Interactive Bash menu with PostgreSQL | 🟡 In progress |
+| 3 | [Salon Appointment Scheduler](projects/salon/) | Interactive Bash menu with PostgreSQL | ✅ Done (Dec 13, 2026) |
 | 4 | [Periodic Table Database](projects/periodic-table/) | Fixing a database, Git workflow, `element.sh` | 🟡 In progress |
 | 5 | [Number Guessing Game](projects/number-guessing-game/) | Bash game, stored scores, Git commits | 🟡 In progress |
 

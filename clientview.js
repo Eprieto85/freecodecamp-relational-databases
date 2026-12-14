@@ -694,6 +694,162 @@ VIEWS.worldcup = async function (root, db, getLang) {
   return { rerender: render };
 };
 
+/* ================= View: Salon Appointment Scheduler ("Salon Booking") ================= */
+var SALON = {
+  en: { title: "Salon Booking", sub: "Book an appointment · the same steps as salon.sh, as a form",
+    k_serv: "Services", k_cust: "Customers", k_appt: "Appointments",
+    s1: "1. Choose a service", s2: "2. Phone number", s3: "3. What time?", phone_ph: "555-555-5555", time_ph: "10:30 or 11am",
+    known: "Welcome back, {n}!", isnew: "New customer. What is your name?", name_ph: "Your name",
+    btn: "Book appointment", need: "Choose a service and fill in every field.",
+    done: "I have put you down for a {s} at {t}, {n}.",
+    sqlrun: "SQL that just ran",
+    agenda: "Appointments", th_time: "Time", th_cust: "Customer", th_phone: "Phone", th_serv: "Service",
+    f_all: "All services", empty: "No appointments yet.",
+    customers: "Customers", visits: "appointments" },
+  es: { title: "Reservas del salón", sub: "Reserva una cita · los mismos pasos de salon.sh, como formulario",
+    k_serv: "Servicios", k_cust: "Clientes", k_appt: "Citas",
+    s1: "1. Elige un servicio", s2: "2. Número de teléfono", s3: "3. ¿A qué hora?", phone_ph: "555-555-5555", time_ph: "10:30 u 11am",
+    known: "¡Bienvenido de nuevo, {n}!", isnew: "Cliente nuevo. ¿Cuál es tu nombre?", name_ph: "Tu nombre",
+    btn: "Reservar cita", need: "Elige un servicio y completa todos los campos.",
+    done: "Te anoté para un servicio de {s} a las {t}, {n}.",
+    sqlrun: "SQL que se acaba de ejecutar",
+    agenda: "Citas", th_time: "Hora", th_cust: "Cliente", th_phone: "Teléfono", th_serv: "Servicio",
+    f_all: "Todos los servicios", empty: "Aún no hay citas.",
+    customers: "Clientes", visits: "citas" },
+  fr: { title: "Réservations du salon", sub: "Prenez rendez-vous · les mêmes étapes que salon.sh, sous forme de formulaire",
+    k_serv: "Services", k_cust: "Clients", k_appt: "Rendez-vous",
+    s1: "1. Choisissez un service", s2: "2. Numéro de téléphone", s3: "3. À quelle heure ?", phone_ph: "555-555-5555", time_ph: "10:30 ou 11am",
+    known: "Content de vous revoir, {n} !", isnew: "Nouveau client. Quel est votre nom ?", name_ph: "Votre nom",
+    btn: "Réserver", need: "Choisissez un service et remplissez tous les champs.",
+    done: "Je vous ai inscrit pour un {s} à {t}, {n}.",
+    sqlrun: "SQL qui vient de s'exécuter",
+    agenda: "Rendez-vous", th_time: "Heure", th_cust: "Client", th_phone: "Téléphone", th_serv: "Service",
+    f_all: "Tous les services", empty: "Aucun rendez-vous pour l'instant.",
+    customers: "Clients", visits: "rendez-vous" }
+};
+
+VIEWS.salon = async function (root, db, getLang) {
+  var T = tt(SALON, getLang);
+  var wrap = shell(root);
+  var state = { service: null, phone: "", name: "", time: "", filter: "", msg: "", err: "", sql: "", known: null };
+
+  async function render() {
+    wrap.innerHTML = "";
+    wrap.appendChild(titleBar(T("title"), T("sub")));
+
+    var kpiSql = "SELECT (SELECT COUNT(*) FROM services) AS services,\n       (SELECT COUNT(*) FROM customers) AS customers,\n       (SELECT COUNT(*) FROM appointments) AS appointments;";
+    var k = (await rows(db, kpiSql))[0];
+    wrap.appendChild(h("div", { class: "cv-kpis" }, [kpiBox(T("k_serv"), k[0], "violet"), kpiBox(T("k_cust"), k[1], "blue"), kpiBox(T("k_appt"), k[2], "gold")]));
+
+    var services = await rows(db, "SELECT service_id, name FROM services ORDER BY service_id");
+
+    /* booking form */
+    var chips = h("div", { class: "cv-years" }, services.map(function (s) {
+      var b = h("button", { type: "button", class: "cv-yr" + (state.service === Number(s[0]) ? " on" : ""), text: s[0] + ") " + s[1] });
+      b.addEventListener("click", function () {
+        state.service = Number(s[0]);
+        Array.prototype.forEach.call(chips.children, function (c) { c.classList.remove("on"); });
+        b.classList.add("on");
+      });
+      return b;
+    }));
+    var phone = h("input", { type: "text", placeholder: T("phone_ph"), value: state.phone, autocomplete: "off" });
+    var hint = h("p", { class: "cv-note" });
+    var nameBox = h("input", { type: "text", placeholder: T("name_ph"), value: state.name, autocomplete: "off" });
+    var nameRow = h("label", { class: "cv-fwide" }, [nameBox]);
+    var time = h("input", { type: "text", placeholder: T("time_ph"), value: state.time, autocomplete: "off" });
+    var btn = h("button", { type: "button", class: "btn run", text: T("btn") });
+    var msg = h("div", { class: "cv-confirm" + (state.msg ? "" : " hidden"), text: state.msg });
+    var err = h("p", { class: "cv-error" + (state.err ? "" : " hidden"), text: state.err });
+
+    async function checkPhone() {
+      state.phone = phone.value;
+      var p = phone.value.trim();
+      if (!p) { state.known = null; hint.textContent = ""; nameRow.classList.add("hidden"); return; }
+      var r = await rows(db, "SELECT name FROM customers WHERE phone = " + lit(p));
+      state.known = r.length ? r[0][0] : null;
+      hint.textContent = state.known ? "👋 " + T("known").replace("{n}", state.known) : T("isnew");
+      nameRow.classList.toggle("hidden", !!state.known);
+    }
+    phone.addEventListener("input", checkPhone);
+    nameBox.addEventListener("input", function () { state.name = nameBox.value; });
+    time.addEventListener("input", function () { state.time = time.value; });
+
+    btn.addEventListener("click", async function () {
+      var p = phone.value.trim(), t = time.value.trim(), n = (state.known || nameBox.value).trim();
+      var svc = services.filter(function (s) { return Number(s[0]) === state.service; })[0];
+      if (!svc || !p || !t || !n) { state.err = T("need"); state.msg = ""; render(); return; }
+      var stmts = [];
+      if (!state.known) stmts.push("INSERT INTO customers(phone, name)\nVALUES(" + lit(p) + ", " + lit(n) + ");");
+      stmts.push("INSERT INTO appointments(customer_id, service_id, time)\nVALUES ((SELECT customer_id FROM customers WHERE phone = " + lit(p) + "),\n        " + Number(svc[0]) + ", " + lit(t) + ");");
+      try {
+        for (var i = 0; i < stmts.length; i++) await db.query(stmts[i]);
+        state.msg = T("done").replace("{s}", svc[1]).replace("{t}", t).replace("{n}", n);
+        state.err = ""; state.sql = stmts.join("\n\n");
+        state.service = null; state.phone = ""; state.name = ""; state.time = ""; state.known = null;
+      } catch (e) { state.err = e && e.message ? e.message : String(e); state.msg = ""; }
+      render();
+    });
+
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("s1") }), chips,
+      h("h3", { class: "cv-step", text: T("s2") }), h("div", { class: "cv-form" }, [phone]), hint, nameRow,
+      h("h3", { class: "cv-step", text: T("s3") }), h("div", { class: "cv-form" }, [time, btn]),
+      err, msg,
+      state.sql ? sqlBlock(T("sqlrun"), state.sql).el : null
+    ]));
+    if (state.phone) await checkPhone();
+
+    /* agenda */
+    var sel = h("select", {}, [h("option", { value: "", text: T("f_all") })]);
+    services.forEach(function (s) { sel.appendChild(h("option", { value: String(s[0]), text: s[1] })); });
+    sel.value = state.filter;
+    var agendaHost = h("div", {});
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("agenda") }),
+      h("div", { class: "cv-filters" }, [h("label", {}, [sel])]),
+      agendaHost
+    ]));
+    async function paintAgenda() {
+      state.filter = sel.value;
+      var sql = "SELECT a.time, c.name, c.phone, s.name AS service\nFROM appointments a\nJOIN customers c USING(customer_id)\nJOIN services s USING(service_id)" +
+        (state.filter ? "\nWHERE s.service_id = " + Number(state.filter) : "") + "\nORDER BY a.appointment_id DESC;";
+      var ar = await rows(db, sql);
+      agendaHost.innerHTML = "";
+      if (!ar.length) { agendaHost.appendChild(h("p", { class: "cv-empty", text: T("empty") })); return; }
+      agendaHost.appendChild(h("div", { class: "cv-tablewrap" }, [h("table", { class: "cv-table" }, [
+        h("thead", {}, [h("tr", {}, [h("th", { text: T("th_time") }), h("th", { text: T("th_cust") }), h("th", { text: T("th_phone") }), h("th", { text: T("th_serv") })])]),
+        h("tbody", {}, ar.map(function (r) {
+          return h("tr", {}, [
+            h("td", {}, [h("b", { text: r[0] })]),
+            h("td", {}, [h("span", { class: "cv-name" }, [avatar(r[1], ""), h("span", { text: r[1] })])]),
+            h("td", { text: r[2] }), h("td", {}, [h("span", { class: "cv-badge", text: r[3] })])
+          ]);
+        }))
+      ])]));
+      agendaHost.appendChild(sqlBlock(T("sql"), sql).el);
+    }
+    sel.addEventListener("change", paintAgenda);
+    await paintAgenda();
+
+    /* customers */
+    var custSql = "SELECT c.name, c.phone, COUNT(a.appointment_id) AS appointments\nFROM customers c\nLEFT JOIN appointments a USING(customer_id)\nGROUP BY c.customer_id\nORDER BY c.name;";
+    var cr = await rows(db, custSql);
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("customers") }),
+      h("div", { class: "cv-cards" }, cr.map(function (r) {
+        return h("div", { class: "cv-person" }, [avatar(r[0], ""), h("div", {}, [
+          h("strong", { text: r[0] }), h("span", { class: "cv-st ok", text: r[1] + " · " + r[2] + " " + T("visits") })
+        ])]);
+      })),
+      sqlBlock(T("sql"), custSql).el
+    ]));
+  }
+
+  await render();
+  return { rerender: render };
+};
+
 /* Entry point used by viewer.js. ctx = { createDb(), loadSql(), lang() } */
 export async function mountView(name, root, ctx) {
   var build = VIEWS[name];
