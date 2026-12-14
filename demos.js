@@ -59,12 +59,18 @@
     await fortune(io);
   }
 
+  async function castle(io) {
+    io.out("\nWelcome to my castle\n");
+    io.out("\n /\\                /\\ \n/  \\              /  \\ \n|  |______________|  |\n|                    |\n|   []    []    []   |\n|                    |\n|         __         |\n|________|  |________|\n");
+  }
+
   /* The command line shown before each run. */
   window.EP_DEMOS = {
     questionnaire: { cmd: function () { return "./questionnaire.sh"; }, run: questionnaire },
     countdown: { cmd: function (a) { return "./countdown.sh" + (a ? " " + a : ""); }, run: countdown },
     bingo: { cmd: function () { return "./bingo.sh"; }, run: bingo },
     fortune: { cmd: function () { return "./fortune.sh"; }, run: fortune },
-    five: { cmd: function () { return "./five.sh"; }, run: five }
+    five: { cmd: function () { return "./five.sh"; }, run: five },
+    castle: { cmd: function () { return "bash castle.sh"; }, run: castle }
   };
 })();

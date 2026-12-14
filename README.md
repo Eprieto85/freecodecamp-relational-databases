@@ -25,6 +25,7 @@ SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev
 | `bingo.sh` | Draws a bingo number with its letter | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=bingo) |
 | `fortune.sh` | Answers yes/no questions | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=fortune) |
 | `five.sh` | Master script that runs the four above | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=five) |
+| `castle.sh` | ASCII-art castle written in Nano (Learn Nano by Building a Castle) | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=castle) |
 
 ### 02 · SQL workshops
 
@@ -92,6 +93,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 | Workshop: Build a Database of Video Game Characters | ✅ Done (Dec 6, 2026) |
 | Workshop: Learn SQL by Building a Student Database: Part 1 | ✅ Done (Dec 8, 2026) |
 | Workshop: Learn SQL by Building a Student Database: Part 2 | ✅ Done (Dec 12, 2026) |
+| Workshop: Learn Nano by Building a Castle | ✅ Done (Dec 14, 2026) |
 | Certification exam | ⬜ Pending |
 
 ---

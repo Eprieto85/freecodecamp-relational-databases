@@ -28,7 +28,11 @@ window.EP_CATALOG = [
       { id: "five", f: "five.sh", n: "Master script", k: "term", t: "w",
         d: { en: "Runs the four programs above one after another from a single script.",
              es: "Ejecuta los cuatro programas anteriores uno tras otro desde un solo script.",
-             fr: "Exécute les quatre programmes ci-dessus l'un après l'autre depuis un seul script." } }
+             fr: "Exécute les quatre programmes ci-dessus l'un après l'autre depuis un seul script." } },
+      { id: "castle", f: "castle.sh", n: "Build a Castle (Nano)", k: "term", t: "w",
+        d: { en: "A castle drawn in ASCII art with echo, written and edited entirely in the Nano editor.",
+             es: "Un castillo dibujado en arte ASCII con echo, escrito y editado por completo en el editor Nano.",
+             fr: "Un château dessiné en art ASCII avec echo, écrit et modifié entièrement dans l'éditeur Nano." } }
     ]
   },
   {
