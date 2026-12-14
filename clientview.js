@@ -992,6 +992,178 @@ VIEWS.periodic = async function (root, db, getLang) {
   return { rerender: render };
 };
 
+/* ================= View: Number Guessing Game ("Play and keep score") ================= */
+var NG = {
+  en: { title: "Number Guessing Game", sub: "Play the same game as number_guess.sh · every game is saved in the real tables",
+    k_players: "Players", k_games: "Games played", k_best: "Best game (guesses)", k_avg: "Average guesses",
+    rules: "The secret number is between 1 and 1000. Usernames can have up to 22 characters. You can also type something that is not a number.",
+    user_ph: "Enter your username", guess_ph: "Your guess", play: "Play", send: "Send", auto: "Let the computer play", again: "New game",
+    board: "Leaderboard (best game)", th_player: "Player", th_games: "Games", th_best: "Best game",
+    recent: "Recent games", th_secret: "Secret number", th_guesses: "Guesses", sqlrun: "SQL run by the game" },
+  es: { title: "Juego de adivinar números", sub: "Juega el mismo juego de number_guess.sh · cada partida se guarda en las tablas reales",
+    k_players: "Jugadores", k_games: "Partidas jugadas", k_best: "Mejor partida (intentos)", k_avg: "Intentos promedio",
+    rules: "El número secreto está entre 1 y 1000. Los nombres pueden tener hasta 22 caracteres. También puedes escribir algo que no sea un número.",
+    user_ph: "Escribe tu nombre de usuario", guess_ph: "Tu intento", play: "Jugar", send: "Enviar", auto: "Que juegue el computador", again: "Nueva partida",
+    board: "Tabla de posiciones (mejor partida)", th_player: "Jugador", th_games: "Partidas", th_best: "Mejor partida",
+    recent: "Partidas recientes", th_secret: "Número secreto", th_guesses: "Intentos", sqlrun: "SQL que ejecutó el juego" },
+  fr: { title: "Jeu de devinettes", sub: "Jouez au même jeu que number_guess.sh · chaque partie est enregistrée dans les vraies tables",
+    k_players: "Joueurs", k_games: "Parties jouées", k_best: "Meilleure partie (essais)", k_avg: "Essais en moyenne",
+    rules: "Le nombre secret est entre 1 et 1000. Les noms peuvent avoir jusqu'à 22 caractères. Vous pouvez aussi saisir autre chose qu'un nombre.",
+    user_ph: "Entrez votre nom d'utilisateur", guess_ph: "Votre essai", play: "Jouer", send: "Envoyer", auto: "Laisser l'ordinateur jouer", again: "Nouvelle partie",
+    board: "Classement (meilleure partie)", th_player: "Joueur", th_games: "Parties", th_best: "Meilleure partie",
+    recent: "Parties récentes", th_secret: "Nombre secret", th_guesses: "Essais", sqlrun: "SQL exécuté par le jeu" }
+};
+
+VIEWS.numguess = async function (root, db, getLang) {
+  var T = tt(NG, getLang);
+  var wrap = shell(root);
+  var state = { phase: "user", user: null, secret: 1, tries: 0, lines: [], sql: [], busy: false };
+
+  function out(t) { state.lines.push(t); }
+  function newGame() {
+    state.phase = "user"; state.user = null; state.tries = 0; state.sql = [];
+    state.secret = Math.floor(Math.random() * 1000) + 1;
+    state.lines = ["Enter your username:"];
+  }
+  newGame();
+
+  /* the same steps as number_guess.sh */
+  async function submit(raw) {
+    var v = String(raw).trim();
+    if (!v) return;
+    state.lines.push("> " + v);
+    if (state.phase === "user") {
+      var name = v.slice(0, 22);
+      var q = await rows(db, "SELECT user_id FROM users WHERE username = " + lit(name));
+      if (!q.length) {
+        out("Welcome, " + name + "! It looks like this is your first time here.");
+        var ins = "INSERT INTO users(username) VALUES(" + lit(name) + ");";
+        await db.query(ins); state.sql.push(ins);
+        q = await rows(db, "SELECT user_id FROM users WHERE username = " + lit(name));
+      } else {
+        var id0 = Number(q[0][0]);
+        var gp = (await rows(db, "SELECT COUNT(*) FROM games WHERE user_id = " + id0))[0][0];
+        var bg = (await rows(db, "SELECT MIN(guesses) FROM games WHERE user_id = " + id0))[0][0];
+        out("Welcome back, " + name + "! You have played " + gp + " games, and your best game took " + (bg === null ? "" : bg) + " guesses.");
+      }
+      state.user = { id: Number(q[0][0]), name: name };
+      out("Guess the secret number between 1 and 1000:");
+      state.phase = "guess";
+    } else if (state.phase === "guess") {
+      state.tries++;
+      if (!/^[0-9]+$/.test(v)) out("That is not an integer, guess again:");
+      else {
+        var n = Number(v);
+        if (n === state.secret) {
+          var g = "INSERT INTO games(user_id, guesses, secret_number) VALUES(" + state.user.id + ", " + state.tries + ", " + state.secret + ");";
+          await db.query(g); state.sql.push(g);
+          out("You guessed it in " + state.tries + " tries. The secret number was " + state.secret + ". Nice job!");
+          state.phase = "done";
+        } else if (n > state.secret) out("It's lower than that, guess again:");
+        else out("It's higher than that, guess again:");
+      }
+    }
+  }
+
+  async function autoPlay() {
+    state.busy = true;
+    var lo = 1, hi = 1000;
+    while (state.phase === "guess") {
+      var mid = Math.floor((lo + hi) / 2);
+      await submit(String(mid));
+      var last = state.lines[state.lines.length - 1];
+      if (/lower/.test(last)) hi = mid - 1; else if (/higher/.test(last)) lo = mid + 1;
+      await render();
+      await new Promise(function (r) { setTimeout(r, 220); });
+    }
+    state.busy = false;
+    await render();
+  }
+
+  async function render() {
+    wrap.innerHTML = "";
+    wrap.appendChild(titleBar(T("title"), T("sub")));
+
+    var kpiSql = "SELECT (SELECT COUNT(*) FROM users) AS players,\n       (SELECT COUNT(*) FROM games) AS games,\n       (SELECT MIN(guesses) FROM games) AS best_game,\n       (SELECT ROUND(AVG(guesses), 1) FROM games) AS average_guesses;";
+    var k = (await rows(db, kpiSql))[0];
+    wrap.appendChild(h("div", { class: "cv-kpis" }, [
+      kpiBox(T("k_players"), k[0], "blue"), kpiBox(T("k_games"), k[1], "violet"),
+      kpiBox(T("k_best"), k[2] === null ? "–" : k[2], "green"), kpiBox(T("k_avg"), k[3] === null ? "–" : k[3], "gold")
+    ]));
+    wrap.appendChild(sqlBlock(T("sql"), kpiSql).el);
+
+    /* the game */
+    var term = h("pre", { class: "cv-term cv-game", text: state.lines.join("\n") });
+    var input = h("input", { type: "text", autocomplete: "off", spellcheck: "false", placeholder: state.phase === "user" ? T("user_ph") : T("guess_ph") });
+    if (state.phase === "user") input.setAttribute("maxlength", "22");
+    var send = h("button", { type: "button", class: "btn run", text: state.phase === "user" ? T("play") : T("send") });
+    async function go() {
+      if (state.busy) return;
+      var val = input.value; input.value = "";
+      state.busy = true;
+      try { await submit(val); } catch (e) { out("ERROR: " + (e && e.message ? e.message : e)); }
+      state.busy = false;
+      await render();
+    }
+    send.addEventListener("click", go);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+    var controls;
+    if (state.phase === "done") {
+      var again = h("button", { type: "button", class: "btn run", text: T("again") });
+      again.addEventListener("click", function () { newGame(); render(); });
+      controls = h("div", { class: "cv-form" }, [again]);
+    } else {
+      var kids = [input, send];
+      if (state.phase === "guess") {
+        var auto = h("button", { type: "button", class: "btn ghost", text: "🤖 " + T("auto") });
+        auto.addEventListener("click", function () { if (!state.busy) autoPlay(); });
+        kids.push(auto);
+      }
+      controls = h("div", { class: "cv-form" }, kids);
+      if (state.busy) { input.disabled = true; send.disabled = true; }
+    }
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("p", { class: "cv-note", text: T("rules") }), term, controls,
+      state.sql.length ? sqlBlock(T("sqlrun"), state.sql.join("\n")).el : null
+    ]));
+    setTimeout(function () { term.scrollTop = term.scrollHeight; if (!state.busy && state.phase !== "done") input.focus(); }, 0);
+
+    /* leaderboard */
+    var boardSql = "SELECT u.username, COUNT(g.game_id) AS games, MIN(g.guesses) AS best_game\nFROM users u\nLEFT JOIN games g USING(user_id)\nGROUP BY u.user_id\nORDER BY best_game NULLS LAST, u.username;";
+    var br = await rows(db, boardSql);
+    var medals = ["🥇", "🥈", "🥉"];
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("board") }),
+      h("div", { class: "cv-tablewrap" }, [h("table", { class: "cv-table" }, [
+        h("thead", {}, [h("tr", {}, [h("th", { text: "#" }), h("th", { text: T("th_player") }), h("th", { text: T("th_games") }), h("th", { text: T("th_best") })])]),
+        h("tbody", {}, br.map(function (r, i) {
+          return h("tr", {}, [
+            h("td", { text: medals[i] || String(i + 1) }),
+            h("td", {}, [h("span", { class: "cv-name" }, [avatar(String(r[0]), ""), h("span", { text: r[0] })])]),
+            h("td", { text: String(r[1]) }), h("td", {}, [h("b", { text: r[2] === null ? "–" : String(r[2]) })])
+          ]);
+        }))
+      ])]),
+      sqlBlock(T("sql"), boardSql).el
+    ]));
+
+    /* recent games */
+    var recentSql = "SELECT u.username, g.guesses, g.secret_number\nFROM games g\nJOIN users u USING(user_id)\nORDER BY g.game_id DESC\nLIMIT 6;";
+    var rr = await rows(db, recentSql);
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("recent") }),
+      h("div", { class: "cv-tablewrap" }, [h("table", { class: "cv-table" }, [
+        h("thead", {}, [h("tr", {}, [h("th", { text: T("th_player") }), h("th", { text: T("th_guesses") }), h("th", { text: T("th_secret") })])]),
+        h("tbody", {}, rr.map(function (r) { return h("tr", {}, [h("td", { text: r[0] }), h("td", { text: String(r[1]) }), h("td", { text: String(r[2]) })]); }))
+      ])]),
+      sqlBlock(T("sql"), recentSql).el
+    ]));
+  }
+
+  await render();
+  return { rerender: render };
+};
+
 /* Entry point used by viewer.js. ctx = { createDb(), loadSql(), lang() } */
 export async function mountView(name, root, ctx) {
   var build = VIEWS[name];

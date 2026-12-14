@@ -340,6 +340,7 @@ code { font-family: "JetBrains Mono", Consolas, monospace; background: rgba(255,
 .cv-error { margin: 10px 0 0; color: #fecaca; font-size: 0.85rem; }
 
 .cv-term { margin: 6px 0 0; padding: 12px 14px; border-radius: 10px; white-space: pre-wrap; background: #0a0f1d; color: #bbf7d0; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.82rem; line-height: 1.55; }
+.cv-term.cv-game { max-height: 260px; overflow-y: auto; margin-bottom: 10px; min-height: 90px; }
 .cv-scroll { overflow-x: auto; padding-bottom: 6px; }
 .cv-ptable { display: grid; grid-template-columns: repeat(18, minmax(46px, 1fr)); gap: 5px; min-width: 860px; margin: 10px 0 8px; }
 .cv-el { display: grid; justify-items: center; align-content: center; gap: 1px; padding: 6px 2px; min-height: 66px; border-radius: 8px; cursor: pointer; font: inherit; color: var(--text);

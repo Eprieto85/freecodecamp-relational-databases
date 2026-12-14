@@ -12,7 +12,7 @@ Scripts and SQL from the freeCodeCamp **Relational Databases (v9)** certificatio
 
 ## Live demos
 
-Each database demo opens on **Code** (the SQL or script with its output). A blinking **✨ Client view** card invites you to switch to a small app with filters, tables and charts for people who do not read code; every figure comes from a real query and the SQL behind it can be opened. The Client view is available for the Student Database (registry and teacher app), Video Game Characters (character select), Celestial Bodies (space explorer), World Cup (tournament center) Salon (booking app that inserts real rows) and Periodic Table (the real table with an `element.sh`-style lookup); Number Guessing Game gets its own when I finish it.
+Each database demo opens on **Code** (the SQL or script with its output). A blinking **✨ Client view** card invites you to switch to a small app with filters, tables and charts for people who do not read code; every figure comes from a real query and the SQL behind it can be opened. The Client view is available for the Student Database (registry and teacher app), Video Game Characters (character select), Celestial Bodies (space explorer), World Cup (tournament center) Salon (booking app that inserts real rows) and Periodic Table (the real table with an `element.sh`-style lookup); and Number Guessing Game (a playable game that saves every match). All five certification projects have one.
 
 SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev)). The Bash programs run in a terminal as JavaScript ports of the same logic; the `.sh` file is shown next to it. Nothing is sent to a server.
 
@@ -50,9 +50,9 @@ SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev
 | World Cup | `queries.sh` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=world-cup-queries) |
 | Periodic Table | `periodic_table.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=periodic-table) |
 | Salon | `salon.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=salon) |
-| Number Guessing Game | `number_guess_schema.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=number-guess) |
+| Number Guessing Game | `number_guess.sql` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=number-guess) |
 
-`number_guess.sh` has no live demo yet; I add it when the project is validated. `salon.sh` and `element.sh` are shown as source next to their apps (Client view).
+`salon.sh`, `element.sh` and `number_guess.sh` are shown as source next to their apps (Client view). The Number Guessing Game dump keeps the test users that freeCodeCamp added while validating (`user_...`).
 
 ---
 
@@ -70,7 +70,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 | `projects/world-cup/` | Shell + SQL | `insert_data.sh`, `queries.sh`, `worldcup.sql` (my `pg_dump`) and `games.csv` (project passed all freeCodeCamp tests) |
 | `projects/salon/` | Shell + SQL | `salon.sh` (interactive menu) and `salon.sql` (my `pg_dump`; project passed all freeCodeCamp tests) |
 | `projects/periodic-table/` | Shell + SQL | `element.sh` and `periodic_table.sql` (my `pg_dump` of the fixed database; project passed all freeCodeCamp tests) |
-| `projects/number-guessing-game/` | Shell + SQL | `number_guess.sh` and its schema |
+| `projects/number-guessing-game/` | Shell + SQL | `number_guess.sh` (the game) and `number_guess.sql` (my `pg_dump`; project passed all freeCodeCamp tests) |
 | root | JavaScript, HTML, CSS | The live-demo site (`index.html`, `viewer.html`, `lib.js`, ...) |
 
 ---
@@ -83,7 +83,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 | 2 | [World Cup Database](projects/world-cup/) | CSV import with Bash, joins, aggregate queries | ✅ Done (Dec 13, 2026) |
 | 3 | [Salon Appointment Scheduler](projects/salon/) | Interactive Bash menu with PostgreSQL | ✅ Done (Dec 13, 2026) |
 | 4 | [Periodic Table Database](projects/periodic-table/) | Fixing a database, Git workflow, `element.sh` | ✅ Done (Dec 14, 2026) |
-| 5 | [Number Guessing Game](projects/number-guessing-game/) | Bash game, stored scores, Git commits | 🟡 In progress |
+| 5 | [Number Guessing Game](projects/number-guessing-game/) | Bash game, stored scores, Git commits | ✅ Done (Dec 14, 2026) |
 
 | Item | Status |
 |------|--------|

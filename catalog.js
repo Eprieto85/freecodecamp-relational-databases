@@ -161,15 +161,16 @@ window.EP_CATALOG = [
     dir: "projects/number-guessing-game",
     title: { en: "Project 5 · Number Guessing Game", es: "Proyecto 5 · Adivina el número", fr: "Projet 5 · Devine le nombre" },
     items: [
-      { id: "number-guess", f: "number_guess_schema.sql", n: "Number guessing schema", k: "sql", t: "p", draft: true,
-        d: { en: "The users table that stores games played and best score.",
-             es: "La tabla users que guarda partidas jugadas y mejor resultado.",
-             fr: "La table users qui stocke les parties jouées et le meilleur score." },
+      { id: "number-guess", f: "number_guess.sql", n: "Number Guessing Game", k: "sql", t: "p", view: "numguess",
+        d: { en: "My pg_dump of the number_guess database: users (usernames up to 22 characters) and games (guesses and secret number).",
+             es: "Mi pg_dump de la base number_guess: users (nombres de hasta 22 caracteres) y games (intentos y número secreto).",
+             fr: "Mon pg_dump de la base number_guess : users (noms jusqu'à 22 caractères) et games (essais et nombre secret)." },
         q: [
-          "INSERT INTO users(username) VALUES ('edisson') RETURNING *;",
-          "INSERT INTO users(username) VALUES ('edisson'); UPDATE users SET games_played = games_played + 1, best_game = 7 WHERE username = 'edisson'; SELECT * FROM users;"
+          "SELECT u.username, COUNT(g.game_id) AS games, MIN(g.guesses) AS best_game FROM users u LEFT JOIN games g USING(user_id) GROUP BY u.username ORDER BY best_game;",
+          "SELECT * FROM games ORDER BY game_id;",
+          "SELECT ROUND(AVG(guesses), 1) AS average_guesses, MIN(guesses) AS best, MAX(guesses) AS worst FROM games;"
         ] },
-      { id: "number-guess-sh", f: "number_guess.sh", n: "number_guess.sh", k: "src", t: "p", draft: true,
+      { id: "number-guess-sh", f: "number_guess.sh", n: "number_guess.sh", k: "src", t: "p",
         d: { en: "Guess a secret number between 1 and 1000; scores are stored in PostgreSQL.",
              es: "Adivina un número secreto entre 1 y 1000; los resultados se guardan en PostgreSQL.",
              fr: "Devinez un nombre secret entre 1 et 1000 ; les scores sont stockés dans PostgreSQL." } }
