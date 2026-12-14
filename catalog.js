@@ -142,11 +142,16 @@ window.EP_CATALOG = [
     dir: "projects/periodic-table",
     title: { en: "Project 4 · Periodic Table", es: "Proyecto 4 · Tabla periódica", fr: "Projet 4 · Tableau périodique" },
     items: [
-      { id: "periodic-fix", f: "fix_database.sql", n: "fix_database.sql", k: "src", t: "p", draft: true,
-        d: { en: "Fixes the provided periodic_table database: renames columns, adds constraints and cleans data.",
-             es: "Corrige la base periodic_table entregada: renombra columnas, agrega restricciones y limpia datos.",
-             fr: "Corrige la base periodic_table fournie : renomme des colonnes, ajoute des contraintes et nettoie les données." } },
-      { id: "periodic-element", f: "element.sh", n: "element.sh", k: "src", t: "p", draft: true,
+      { id: "periodic-table", f: "periodic_table.sql", n: "Periodic Table Database", k: "sql", t: "p", view: "periodic",
+        d: { en: "My pg_dump of the fixed periodic_table database: elements, properties and types, with constraints and foreign keys.",
+             es: "Mi pg_dump de la base periodic_table ya corregida: elements, properties y types, con restricciones y claves foráneas.",
+             fr: "Mon pg_dump de la base periodic_table corrigée : elements, properties et types, avec contraintes et clés étrangères." },
+        q: [
+          "SELECT e.atomic_number, e.symbol, e.name, t.type, p.atomic_mass FROM elements e JOIN properties p USING(atomic_number) JOIN types t USING(type_id) ORDER BY e.atomic_number;",
+          "SELECT t.type, COUNT(*) AS elements FROM types t JOIN properties p USING(type_id) GROUP BY t.type ORDER BY elements DESC;",
+          "SELECT name, melting_point_celsius, boiling_point_celsius FROM elements JOIN properties USING(atomic_number) WHERE boiling_point_celsius < 25 ORDER BY boiling_point_celsius;"
+        ] },
+      { id: "periodic-element", f: "element.sh", n: "element.sh", k: "src", t: "p",
         d: { en: "Prints the properties of an element given its atomic number, symbol or name.",
              es: "Muestra las propiedades de un elemento según su número atómico, símbolo o nombre.",
              fr: "Affiche les propriétés d'un élément à partir de son numéro atomique, symbole ou nom." } }

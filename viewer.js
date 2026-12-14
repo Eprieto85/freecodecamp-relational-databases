@@ -128,13 +128,20 @@ function stopTerm() {
 }
 
 /* ---------- PostgreSQL (PGlite) ---------- */
+var dbPromise = null;
 async function getDb() {
   if (db) return db;
-  setStatus("v_loading");
-  var mod2 = await import(PGLITE_URL);
-  db = new mod2.PGlite();
-  await db.query("SELECT 1");
-  return db;
+  if (!dbPromise) {
+    dbPromise = (async function () {
+      setStatus("v_loading");
+      var mod2 = await import(PGLITE_URL);
+      var d0 = new mod2.PGlite();
+      await d0.query("SELECT 1");
+      db = d0;
+      return d0;
+    })();
+  }
+  return dbPromise;
 }
 
 async function freshDb() {
@@ -286,12 +293,13 @@ var cvHandle = null, cvStarted = false;
 
 async function startClientView() {
   cvStarted = true;
-  var cv = await import("./clientview.js?v=20261213b");
+  var cv = await import("./clientview.js?v=20261214a");
   var host = document.getElementById("clientview");
   try {
     cvHandle = await cv.mountView(entry.view, host, {
       lang: function () { return EP.lang; },
       createDb: async function () {
+        await getDb(); /* start the second engine only after the first one is ready (avoids a start-up race) */
         var m = await import(PGLITE_URL);
         var d2 = new m.PGlite();
         await d2.query("SELECT 1");

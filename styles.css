@@ -339,6 +339,20 @@ code { font-family: "JetBrains Mono", Consolas, monospace; background: rgba(255,
 .cv-confirm { margin-top: 14px; padding: 14px 16px; border-radius: 12px; font-weight: 700; color: #bbf7d0; background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.5); }
 .cv-error { margin: 10px 0 0; color: #fecaca; font-size: 0.85rem; }
 
+.cv-term { margin: 6px 0 0; padding: 12px 14px; border-radius: 10px; white-space: pre-wrap; background: #0a0f1d; color: #bbf7d0; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.82rem; line-height: 1.55; }
+.cv-scroll { overflow-x: auto; padding-bottom: 6px; }
+.cv-ptable { display: grid; grid-template-columns: repeat(18, minmax(46px, 1fr)); gap: 5px; min-width: 860px; margin: 10px 0 8px; }
+.cv-el { display: grid; justify-items: center; align-content: center; gap: 1px; padding: 6px 2px; min-height: 66px; border-radius: 8px; cursor: pointer; font: inherit; color: var(--text);
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-top: 4px solid #94a3b8; transition: transform 0.12s, opacity 0.12s; }
+.cv-el:hover { transform: translateY(-2px); }
+.cv-el small { color: var(--muted); font-size: 0.65rem; }
+.cv-el strong { font-size: 1.15rem; line-height: 1.1; }
+.cv-el span { color: var(--muted); font-size: 0.6rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.cv-el.sel { box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.45); border-color: var(--gold); }
+.cv-el.dim { opacity: 0.25; }
+.cv-el.big { width: 84px; min-height: 84px; cursor: default; }
+.cv-el.big strong { font-size: 1.9rem; }
+
 .cv-details { margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
 .cv-details summary { cursor: pointer; }
 .cv-sql { margin: 8px 0 0; padding: 12px; border-radius: 10px; overflow-x: auto; background: #0a0f1d; color: #bbf7d0; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.8rem; line-height: 1.5; }

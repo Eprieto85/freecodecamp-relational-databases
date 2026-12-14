@@ -850,6 +850,148 @@ VIEWS.salon = async function (root, db, getLang) {
   return { rerender: render };
 };
 
+/* ================= View: Periodic Table ("Periodic Table Explorer") ================= */
+var PT = {
+  en: { title: "Periodic Table Explorer", sub: "Elements in the database · the same lookup as element.sh",
+    k_el: "Elements", k_types: "Types", k_heavy: "Heaviest element",
+    look: "Look up an element", ph: "Atomic number, symbol or name (1, H, Hydrogen)", go: "Look up",
+    prints: "element.sh prints:", table: "Periodic table", filter_all: "All types",
+    mass: "Atomic mass", melt: "Melting point", boil: "Boiling point", state: "At 25 °C it is",
+    gas: "a gas", liquid: "a liquid", solid: "a solid", t_metal: "Metal", t_metalloid: "Metalloid", t_nonmetal: "Nonmetal",
+    chart: "Elements per type", note: "Colors: blue = metal, green = metalloid, gold = nonmetal" },
+  es: { title: "Explorador de la tabla periódica", sub: "Elementos de la base de datos · la misma búsqueda de element.sh",
+    k_el: "Elementos", k_types: "Tipos", k_heavy: "Elemento más pesado",
+    look: "Busca un elemento", ph: "Número atómico, símbolo o nombre (1, H, Hydrogen)", go: "Buscar",
+    prints: "element.sh imprime:", table: "Tabla periódica", filter_all: "Todos los tipos",
+    mass: "Masa atómica", melt: "Punto de fusión", boil: "Punto de ebullición", state: "A 25 °C es",
+    gas: "un gas", liquid: "un líquido", solid: "un sólido", t_metal: "Metal", t_metalloid: "Metaloide", t_nonmetal: "No metal",
+    chart: "Elementos por tipo", note: "Colores: azul = metal, verde = metaloide, dorado = no metal" },
+  fr: { title: "Explorateur du tableau périodique", sub: "Éléments de la base de données · la même recherche que element.sh",
+    k_el: "Éléments", k_types: "Types", k_heavy: "Élément le plus lourd",
+    look: "Chercher un élément", ph: "Numéro atomique, symbole ou nom (1, H, Hydrogen)", go: "Chercher",
+    prints: "element.sh affiche :", table: "Tableau périodique", filter_all: "Tous les types",
+    mass: "Masse atomique", melt: "Point de fusion", boil: "Point d'ébullition", state: "À 25 °C c'est",
+    gas: "un gaz", liquid: "un liquide", solid: "un solide", t_metal: "Métal", t_metalloid: "Métalloïde", t_nonmetal: "Non-métal",
+    chart: "Éléments par type", note: "Couleurs : bleu = métal, vert = métalloïde, or = non-métal" }
+};
+/* [row, column] of each element in the real periodic table (elements 1 to 10 for now) */
+var PT_POS = { 1: [1, 1], 2: [1, 18], 3: [2, 1], 4: [2, 2], 5: [2, 13], 6: [2, 14], 7: [2, 15], 8: [2, 16], 9: [2, 17], 10: [2, 18] };
+var TYPE_COLOR = { metal: "#60a5fa", metalloid: "#4ade80", nonmetal: "#fbbf24" };
+
+VIEWS.periodic = async function (root, db, getLang) {
+  var T = tt(PT, getLang);
+  var state = { sel: 1, type: "", q: "", terminal: null };
+  var wrap = shell(root);
+  var listSql = "SELECT e.atomic_number, e.symbol, e.name, t.type, p.atomic_mass,\n       p.melting_point_celsius, p.boiling_point_celsius\nFROM elements e\nJOIN properties p USING(atomic_number)\nJOIN types t USING(type_id)\nORDER BY e.atomic_number;";
+  var all = await rows(db, listSql);
+
+  function byNum(n) { return all.filter(function (r) { return Number(r[0]) === Number(n); })[0]; }
+  function typeName(t) { return T("t_" + t); }
+  function sentence(r) {
+    return "The element with atomic number " + r[0] + " is " + r[2] + " (" + r[1] + "). It's a " + r[3] + ", with a mass of " + r[4] +
+      " amu. " + r[2] + " has a melting point of " + r[5] + " celsius and a boiling point of " + r[6] + " celsius.";
+  }
+  function pct(v) { return Math.max(0, Math.min(100, (Number(v) + 273) / 4400 * 100)); }
+
+  async function render() {
+    wrap.innerHTML = "";
+    wrap.appendChild(titleBar(T("title"), T("sub")));
+
+    var typeSql = "SELECT t.type, COUNT(*) AS elements\nFROM types t\nJOIN properties p USING(type_id)\nGROUP BY t.type\nORDER BY elements DESC, t.type;";
+    var tr = await rows(db, typeSql);
+    var heavy = all.slice().sort(function (a, b) { return Number(b[4]) - Number(a[4]); })[0];
+    wrap.appendChild(h("div", { class: "cv-kpis" }, [
+      kpiBox(T("k_el"), all.length, "blue"), kpiBox(T("k_types"), tr.length, "green"), kpiBox(T("k_heavy"), heavy ? heavy[2] : "–", "gold")
+    ]));
+
+    /* lookup (same logic as element.sh) */
+    var input = h("input", { type: "text", placeholder: T("ph"), value: state.q, autocomplete: "off" });
+    var go = h("button", { type: "button", class: "btn run", text: T("go") });
+    var term = h("pre", { class: "cv-term" + (state.terminal ? "" : " hidden") });
+    if (state.terminal) term.textContent = state.terminal;
+    async function lookup() {
+      var arg = input.value.trim();
+      state.q = input.value;
+      var out;
+      if (!arg) out = "Please provide an element as an argument.";
+      else {
+        var cond = /^[0-9]+$/.test(arg) ? "e.atomic_number = " + Number(arg) : "e.symbol = " + lit(arg) + " OR e.name = " + lit(arg);
+        var r = await rows(db, "SELECT e.atomic_number, e.name, e.symbol, t.type, p.atomic_mass, p.melting_point_celsius, p.boiling_point_celsius\nFROM elements e JOIN properties p USING(atomic_number) JOIN types t USING(type_id)\nWHERE " + cond + ";");
+        if (!r.length) out = "I could not find that element in the database.";
+        else {
+          var x = r[0];
+          out = sentence([x[0], x[2], x[1], x[3], x[4], x[5], x[6]]);
+          state.sel = Number(x[0]);
+        }
+      }
+      state.terminal = "$ ./element.sh" + (arg ? " " + arg : "") + "\n" + out;
+      render();
+    }
+    go.addEventListener("click", lookup);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") lookup(); });
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("look") }), h("div", { class: "cv-form" }, [input, go]),
+      h("p", { class: "cv-note", text: T("prints") }), term
+    ]));
+
+    /* type filter */
+    var chips = [h("button", { type: "button", class: "cv-yr" + (state.type === "" ? " on" : ""), text: T("filter_all") })];
+    chips[0].addEventListener("click", function () { state.type = ""; render(); });
+    tr.forEach(function (t) {
+      var b = h("button", { type: "button", class: "cv-yr" + (state.type === t[0] ? " on" : ""), text: typeName(t[0]) + " (" + t[1] + ")" });
+      b.addEventListener("click", function () { state.type = t[0]; render(); });
+      chips.push(b);
+    });
+
+    /* the table itself */
+    var grid = h("div", { class: "cv-ptable" }, all.map(function (r) {
+      var pos = PT_POS[Number(r[0])];
+      var tile = h("button", { type: "button", class: "cv-el" + (Number(r[0]) === state.sel ? " sel" : "") + (state.type && state.type !== r[3] ? " dim" : "") }, [
+        h("small", { text: String(r[0]) }), h("strong", { text: r[1] }), h("span", { text: r[2] })
+      ]);
+      tile.style.borderTopColor = TYPE_COLOR[r[3]] || "#94a3b8";
+      if (pos) { tile.style.gridRow = String(pos[0]); tile.style.gridColumn = String(pos[1]); }
+      tile.addEventListener("click", function () { state.sel = Number(r[0]); render(); });
+      return tile;
+    }));
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("table") }), h("div", { class: "cv-years" }, chips), h("p", { class: "cv-note", text: T("note") }),
+      h("div", { class: "cv-scroll" }, [grid]), sqlBlock(T("sql"), listSql).el
+    ]));
+
+    /* selected element */
+    var r = byNum(state.sel);
+    if (r) {
+      var melt = Number(r[5]), boil = Number(r[6]);
+      var stateKey = boil < 25 ? "gas" : (melt > 25 ? "solid" : "liquid");
+      function bar(label, val) {
+        var b = h("span", { class: "cv-gbar" }); b.style.width = pct(val) + "%";
+        return h("div", {}, [h("span", { text: label }), h("strong", { text: val + " °C" }), h("span", { class: "cv-gtrack wide" }, [b])]);
+      }
+      var big = h("span", { class: "cv-el big" }, [h("small", { text: String(r[0]) }), h("strong", { text: r[1] })]);
+      big.style.borderTopColor = TYPE_COLOR[r[3]] || "#94a3b8";
+      wrap.appendChild(h("div", { class: "cv-card" }, [
+        h("div", { class: "cv-profile" }, [big, h("div", {}, [
+          h("h3", { text: r[2] }),
+          h("p", { class: "cv-note", text: typeName(r[3]) + " · " + T("state") + " " + T(stateKey) })
+        ])]),
+        h("div", { class: "cv-facts" }, [
+          h("div", {}, [h("span", { text: T("mass") }), h("strong", { text: r[4] + " amu" })]),
+          bar(T("melt"), r[5]), bar(T("boil"), r[6])
+        ])
+      ]));
+    }
+
+    wrap.appendChild(h("div", { class: "cv-card" }, [
+      h("h3", { text: T("chart") }),
+      barList(tr.map(function (t) { return { label: typeName(t[0]), value: t[1] }; })), sqlBlock(T("sql"), typeSql).el
+    ]));
+  }
+
+  await render();
+  return { rerender: render };
+};
+
 /* Entry point used by viewer.js. ctx = { createDb(), loadSql(), lang() } */
 export async function mountView(name, root, ctx) {
   var build = VIEWS[name];
