@@ -46,6 +46,7 @@ function logLine(text, cls) { append(text + "\n", cls); }
 
 function isSql() { return entry && entry.k === "sql"; }
 function isTerm() { return entry && entry.k === "term"; }
+function isJson() { return entry && entry.k === "json"; }
 
 function updateLabels() {
   document.getElementById("out-title").textContent = EP.t(isTerm() ? "v_terminal" : "v_output");
@@ -238,10 +239,11 @@ if (!entry) {
   document.getElementById("gh").href = "https://github.com/Eprieto85/freecodecamp-relational-databases/blob/main/" + mod.dir + "/" + entry.f;
   showMeta();
 
-  if (isTerm()) {
+  if (isTerm() || isJson()) {
     editor.readOnly = true;
-    if (entry.args !== undefined) { argsBox.classList.remove("hidden"); argsInput.value = entry.args; }
+    if (isTerm() && entry.args !== undefined) { argsBox.classList.remove("hidden"); argsInput.value = entry.args; }
   }
+  if (isJson()) { runBtn.classList.add("hidden"); }
   if (isSql()) {
     queryBar.classList.remove("hidden");
     (entry.q || []).forEach(function (sql, i) {
@@ -263,7 +265,10 @@ if (!entry) {
     .then(function (txt) {
       original = isSql() ? lib.stripPsql(txt) : txt;
       editor.value = original;
-      if (isTerm()) {
+      if (isJson()) {
+        logLine(EP.t("v_hint_json"), "note");
+        setStatus("v_ready");
+      } else if (isTerm()) {
         runBtn.disabled = false;
         setStatus("v_ready");
       } else if (isSql()) {
@@ -293,23 +298,26 @@ var cvHandle = null, cvStarted = false;
 
 async function startClientView() {
   cvStarted = true;
-  var cv = await import("./clientview.js?v=20261214b");
+  var cv = await import("./clientview.js?v=20261215a");
   var host = document.getElementById("clientview");
   try {
-    cvHandle = await cv.mountView(entry.view, host, {
-      lang: function () { return EP.lang; },
-      createDb: async function () {
+    var ctx = { lang: function () { return EP.lang; } };
+    if (isJson()) {
+      ctx.data = JSON.parse(await fetchText(mod.dir + "/" + entry.f));
+    } else {
+      ctx.createDb = async function () {
         await getDb(); /* start the second engine only after the first one is ready (avoids a start-up race) */
         var m = await import(PGLITE_URL);
         var d2 = new m.PGlite();
         await d2.query("SELECT 1");
         return d2;
-      },
-      loadInto: async function (d2) {
+      };
+      ctx.loadInto = async function (d2) {
         var txt = await fetchText(entry.schema || (mod.dir + "/" + entry.f));
         await lib.runScript(d2, lib.stripPsql(txt), quiet);
-      }
-    });
+      };
+    }
+    cvHandle = await cv.mountView(entry.view, host, ctx);
   } catch (e) {
     host.textContent = "ERROR: " + (e && e.message ? e.message : e);
   }

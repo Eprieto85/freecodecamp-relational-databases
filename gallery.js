@@ -2,7 +2,7 @@
 (function () {
   var REPO = "https://github.com/Eprieto85/freecodecamp-relational-databases/blob/main/";
   var state = { filter: "all", q: "" };
-  var KIND = { term: "Bash", sql: "SQL", shq: "Bash + SQL", src: "" };
+  var KIND = { term: "Bash", sql: "SQL", shq: "Bash + SQL", json: "Git + JSON", src: "" };
 
   function el(tag, cls, html) {
     var n = document.createElement(tag);

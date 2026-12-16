@@ -1164,10 +1164,101 @@ VIEWS.numguess = async function (root, db, getLang) {
   return { rerender: render };
 };
 
+/* SQL reference object: no database, just the JSON cheat sheet built with Git.
+   Signature (root, data, getLang) where data is the parsed sql_reference.json. */
+VIEWS.sqlref = function (root, data, getLang) {
+  var state = { q: "" };
+
+  var CAT = {
+    en: { database: "Database", table: "Table", row: "Row", column: "Column" },
+    es: { database: "Base de datos", table: "Tabla", row: "Fila", column: "Columna" },
+    fr: { database: "Base de données", table: "Table", row: "Ligne", column: "Colonne" }
+  };
+  var CMD = {
+    en: { create: "Create", drop: "Drop", rename: "Rename", insert: "Insert", update: "Update", "delete": "Delete", add: "Add", primary_key: "Primary key", foreign_key: "Foreign key", unique: "Unique" },
+    es: { create: "Crear", drop: "Eliminar", rename: "Renombrar", insert: "Insertar", update: "Actualizar", "delete": "Borrar", add: "Agregar", primary_key: "Clave primaria", foreign_key: "Clave foránea", unique: "Único" },
+    fr: { create: "Créer", drop: "Supprimer", rename: "Renommer", insert: "Insérer", update: "Mettre à jour", "delete": "Supprimer", add: "Ajouter", primary_key: "Clé primaire", foreign_key: "Clé étrangère", unique: "Unique" }
+  };
+  var UI = {
+    en: { title: "SQL Cheat Sheet", sub: "Common SQL commands, built with Git commit by commit.", search: "Search a command or keyword…", total: "{n} commands", copy: "Copy", copied: "Copied!", empty: "No command matches your search." },
+    es: { title: "Chuleta de SQL", sub: "Comandos SQL comunes, construidos con Git commit a commit.", search: "Busca un comando o palabra clave…", total: "{n} comandos", copy: "Copiar", copied: "¡Copiado!", empty: "Ningún comando coincide con tu búsqueda." },
+    fr: { title: "Aide-mémoire SQL", sub: "Commandes SQL courantes, construites avec Git commit par commit.", search: "Cherchez une commande ou un mot-clé…", total: "{n} commandes", copy: "Copier", copied: "Copié !", empty: "Aucune commande ne correspond à votre recherche." }
+  };
+  function L() { return getLang(); }
+  function catName(k) { return (CAT[L()] || CAT.en)[k] || k; }
+  function cmdName(k) { return (CMD[L()] || CMD.en)[k] || k.replace(/_/g, " "); }
+  function U(k) { return (UI[L()] || UI.en)[k] || k; }
+
+  var resultsEl, searchInput;
+
+  function matches(cat, key, sql) {
+    var q = state.q.trim().toLowerCase();
+    if (!q) return true;
+    return sql.toLowerCase().indexOf(q) >= 0 || cmdName(key).toLowerCase().indexOf(q) >= 0 || catName(cat).toLowerCase().indexOf(q) >= 0;
+  }
+
+  function doCopy(sql, btn) {
+    try { if (navigator.clipboard) navigator.clipboard.writeText(sql); } catch (e) { /* ignore */ }
+    var old = btn.textContent;
+    btn.textContent = U("copied");
+    btn.classList.add("ok");
+    setTimeout(function () { btn.textContent = old; btn.classList.remove("ok"); }, 1200);
+  }
+
+  function paint() {
+    resultsEl.innerHTML = "";
+    var any = false;
+    Object.keys(data).forEach(function (cat) {
+      var keys = Object.keys(data[cat]).filter(function (k) { return matches(cat, k, data[cat][k]); });
+      if (!keys.length) return;
+      any = true;
+      var card = h("div", { class: "cv-card" }, [
+        h("h3", {}, [document.createTextNode(catName(cat) + " "), h("span", { class: "cv-badge", text: String(Object.keys(data[cat]).length) })])
+      ]);
+      var grid = h("div", { class: "cv-ref" });
+      keys.forEach(function (k) {
+        var sql = data[cat][k];
+        var copyBtn = h("button", { class: "cv-copybtn", type: "button", text: U("copy") });
+        copyBtn.addEventListener("click", function () { doCopy(sql, copyBtn); });
+        grid.appendChild(h("div", { class: "cv-refrow" }, [
+          h("div", { class: "cv-reftop" }, [h("span", { class: "cv-refname", text: cmdName(k) }), copyBtn]),
+          h("code", { class: "cv-refsql", text: sql })
+        ]));
+      });
+      card.appendChild(grid);
+      resultsEl.appendChild(card);
+    });
+    if (!any) resultsEl.appendChild(h("p", { class: "cv-empty", text: U("empty") }));
+  }
+
+  function render() {
+    var total = 0;
+    Object.keys(data).forEach(function (c) { total += Object.keys(data[c]).length; });
+    root.innerHTML = "";
+    var wrap = h("div", { class: "cv" });
+    searchInput = h("input", { class: "cv-search", type: "text", placeholder: U("search") });
+    searchInput.value = state.q;
+    searchInput.addEventListener("input", function () { state.q = searchInput.value; paint(); });
+    wrap.appendChild(h("div", { class: "cv-head" }, [
+      h("div", {}, [h("h2", { class: "cv-title", text: U("title") }), h("p", { class: "cv-sub", text: U("sub") })]),
+      h("span", { class: "cv-kpi-mini", text: U("total").replace("{n}", String(total)) })
+    ]));
+    wrap.appendChild(searchInput);
+    resultsEl = h("div", {});
+    wrap.appendChild(resultsEl);
+    root.appendChild(wrap);
+    paint();
+  }
+
+  render();
+  return { rerender: render };
+};
+
 /* Entry point used by viewer.js. ctx = { createDb(), loadSql(), lang() } */
 export async function mountView(name, root, ctx) {
   var build = VIEWS[name];
   if (!build) return null;
+  if (name === "sqlref") return build(root, ctx.data, ctx.lang); /* no database: ctx.data is the parsed JSON */
   root.textContent = TXT[ctx.lang()].loading;
   var db = await ctx.createDb();
   await ctx.loadInto(db);

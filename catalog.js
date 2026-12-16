@@ -179,5 +179,15 @@ window.EP_CATALOG = [
              es: "Adivina un número secreto entre 1 y 1000; los resultados se guardan en PostgreSQL.",
              fr: "Devinez un nombre secret entre 1 et 1000 ; les scores sont stockés dans PostgreSQL." } }
     ]
+  },
+  {
+    dir: "projects/sql-reference-object",
+    title: { en: "Git workshop · SQL Reference Object", es: "Taller de Git · Objeto de referencia SQL", fr: "Atelier Git · Objet de référence SQL" },
+    items: [
+      { id: "sql-reference", f: "sql_reference.json", n: "SQL Reference Object", k: "json", t: "w", view: "sqlref",
+        d: { en: "A JSON object of common SQL commands, built across 240 lessons with branches, merges, rebases and interactive rebase in Git.",
+             es: "Un objeto JSON con comandos SQL comunes, construido en 240 lecciones con ramas, merges, rebases y rebase interactivo en Git.",
+             fr: "Un objet JSON de commandes SQL courantes, construit en 240 leçons avec branches, merges, rebases et rebase interactif dans Git." } }
+    ]
   }
 ];

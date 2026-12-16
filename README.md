@@ -42,6 +42,12 @@ SQL runs on real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev
 
 | Student Database (Part 2) | `student_info.sh` | [▶ Run](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=student-info) |
 
+### 04 · Git workshop
+
+| Workshop | File | Demo |
+|---|---|---|
+| SQL Reference Object | `sql_reference.json` | [▶ Open](https://eprieto85.github.io/freecodecamp-relational-databases/viewer.html?d=sql-reference) |
+
 ### Certification projects
 
 | Project | File | Demo |
@@ -94,6 +100,7 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 | Workshop: Learn SQL by Building a Student Database: Part 1 | ✅ Done (Dec 8, 2026) |
 | Workshop: Learn SQL by Building a Student Database: Part 2 | ✅ Done (Dec 12, 2026) |
 | Workshop: Learn Nano by Building a Castle | ✅ Done (Dec 14, 2026) |
+| Workshop: Learn Git by Building an SQL Reference Object | ✅ Done (Dec 15, 2026) |
 | Certification exam | ⬜ Pending |
 
 ---
