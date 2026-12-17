@@ -4,9 +4,9 @@ Scripts and SQL from the freeCodeCamp **Relational Databases (v9)** certificatio
 
 🌐 **Live demos:** [eprieto85.github.io/freecodecamp-relational-databases](https://eprieto85.github.io/freecodecamp-relational-databases/) · run the SQL on PostgreSQL and try the Bash programs in your browser (EN / ES / FR).
 
-> **🟡 In progress — started December 2026**
+> **✅ Certified — December 17, 2026 (exam score 100%).** [View certification](https://freecodecamp.org/certification/eprieto/relational-databases-v9)
 
-**Related repositories:** [freecodecamp-responsive-web-design](https://github.com/Eprieto85/freecodecamp-responsive-web-design) · [freecodecamp-javascript](https://github.com/Eprieto85/freecodecamp-javascript) · [freecodecamp-front-end-libraries](https://github.com/Eprieto85/freecodecamp-front-end-libraries) · [freecodecamp-python](https://github.com/Eprieto85/freecodecamp-python)
+**Related repositories:** [freecodecamp-responsive-web-design](https://github.com/Eprieto85/freecodecamp-responsive-web-design) · [freecodecamp-javascript](https://github.com/Eprieto85/freecodecamp-javascript) · [freecodecamp-front-end-libraries](https://github.com/Eprieto85/freecodecamp-front-end-libraries) · [freecodecamp-python](https://github.com/Eprieto85/freecodecamp-python) · [freecodecamp-backend](https://github.com/Eprieto85/freecodecamp-backend)
 
 ---
 
