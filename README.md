@@ -101,13 +101,13 @@ Files are separated by language so GitHub shows the real breakdown of the work:
 | Workshop: Learn SQL by Building a Student Database: Part 2 | ✅ Done (Dec 12, 2026) |
 | Workshop: Learn Nano by Building a Castle | ✅ Done (Dec 14, 2026) |
 | Workshop: Learn Git by Building an SQL Reference Object | ✅ Done (Dec 15, 2026) |
-| Certification exam | ⬜ Pending |
+| Certification exam | ✅ Passed (Dec 17, 2026 · 100%) · [View certification](https://freecodecamp.org/certification/eprieto/relational-databases-v9) |
 
 ---
 
 ## How this repo was built
 
-I am working through the curriculum on freeCodeCamp. The scripts and SQL here were drafted with Claude (Anthropic's AI assistant) while I study, and I check each one against the platform's tests in its virtual machine before marking a project as done. Until a project shows ✅ it is a draft. The SQL of the live demos runs on PostgreSQL (PGlite) and the `queries.sh` results match the expected output for the dataset, but the files have not yet passed the freeCodeCamp tests.
+I completed this curriculum on freeCodeCamp and earned the Relational Databases certification on December 17, 2026 (exam score 100%). The scripts and SQL were drafted with Claude (Anthropic's AI assistant) while I studied, and I checked each one against the platform's tests in its virtual machine before marking a project as done. Every file in this repo is the final version that passed the freeCodeCamp tests; the SQL of the live demos runs on PostgreSQL (PGlite) in the browser.
 
 ---
 
